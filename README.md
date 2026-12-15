@@ -32,3 +32,6 @@ To upload files from your computer (HTML, CSS, images, or SQL):
 • Always leave a short commit message when saving changes so teammates know what you updated.
 • Never paste database passwords or secret keys into HTML, JS, or SQL files—those are stored safely behind the scenes on our hosting server.
 • Wait ~30 seconds after committing: Every time anyone saves a change to main, our live site updates automatically.
+
+# Link to Dev Site
+https://campusfoodlink.vercel.app/
