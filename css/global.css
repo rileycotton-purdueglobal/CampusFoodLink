@@ -1,1 +1,147 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: Arial, sans-serif;
+}
 
+body {
+  background-color: #f5f6f7;
+  color: #1a1a1a;
+}
+
+/* Top Navigation Bar */
+.navbar {
+  background-color: #ffffff;
+  border-bottom: 1px solid #dddddd;
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.logo-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: #143d23;
+  font-weight: bold;
+  font-size: 18px;
+}
+
+.logo {
+  width: 32px;
+  height: 32px;
+}
+
+.nav-links {
+  display: flex;
+  gap: 12px;
+}
+
+.nav-links a {
+  text-decoration: none;
+  color: #333333;
+  padding: 8px 14px;
+  border-radius: 6px;
+  font-weight: bold;
+}
+
+.nav-links a:hover {
+  background-color: #eeeeee;
+}
+
+.nav-links a.active {
+  background-color: #143d23;
+  color: #ffffff;
+}
+
+.status-pill {
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 12px;
+  background-color: #eeeeee;
+  color: #555555;
+}
+
+.status-pill.connected {
+  background-color: #e4f5dc;
+  color: #143d23;
+}
+
+/* Main Page Layout */
+.page {
+  max-width: 1000px;
+  margin: 30px auto;
+  padding: 0 20px;
+}
+
+h1 {
+  color: #143d23;
+  margin-bottom: 8px;
+}
+
+p {
+  margin-bottom: 16px;
+  color: #555555;
+}
+
+.box {
+  margin: 20px 0;
+  display: flex;
+  gap: 8px;
+}
+
+input {
+  padding: 10px;
+  border: 1px solid #cccccc;
+  border-radius: 6px;
+  width: 280px;
+}
+
+.btn {
+  background-color: #143d23;
+  color: #ffffff;
+  border: none;
+  padding: 10px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.btn:hover {
+  background-color: #1e5934;
+}
+
+/* Card Grid */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.card {
+  background-color: #ffffff;
+  border: 1px solid #dddddd;
+  border-radius: 8px;
+  padding: 18px;
+}
+
+.card h3 {
+  margin-bottom: 8px;
+  color: #143d23;
+}
+
+.green {
+  color: #67a81e;
+  font-weight: bold;
+}
+
+.balance {
+  font-size: 28px;
+  font-weight: bold;
+  color: #143d23;
+}
