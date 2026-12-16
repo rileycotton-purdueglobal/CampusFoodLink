@@ -2,7 +2,7 @@
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 
 -- 1. Campus
-CREATE TABLE Campus (
+CREATE TABLE IF NOT EXISTS Campus (
     ID UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     Name VARCHAR(100) NOT NULL,
     MainPhone VARCHAR(20),
@@ -15,7 +15,7 @@ CREATE TABLE Campus (
 );
 
 -- 2. Booths
-CREATE TABLE Booths (
+CREATE TABLE IF NOT EXISTS Booths (
     ID UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     CampusID UUID NOT NULL REFERENCES Campus(ID) ON DELETE CASCADE,
     BoothNumber VARCHAR(10) NOT NULL,
@@ -28,13 +28,13 @@ CREATE TABLE Booths (
 );
 
 -- 3. Roles
-CREATE TABLE Roles (
+CREATE TABLE IF NOT EXISTS Roles (
     ID UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     RoleType VARCHAR(30) NOT NULL UNIQUE
 );
 
 -- 4. Vendors
-CREATE TABLE Vendors (
+CREATE TABLE IF NOT EXISTS Vendors (
     ID UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     CampusID UUID NOT NULL REFERENCES Campus(ID) ON DELETE CASCADE,
     BusinessName VARCHAR(100) NOT NULL,
@@ -49,7 +49,7 @@ CREATE TABLE Vendors (
 );
 
 -- 5. Users
-CREATE TABLE Users (
+CREATE TABLE IF NOT EXISTS Users (
     ID UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     PrimaryEmailAddress VARCHAR(100) NOT NULL UNIQUE,
     StudentEmailAddress VARCHAR(100) UNIQUE,
@@ -66,14 +66,14 @@ CREATE TABLE Users (
 );
 
 -- 6. UserRoles
-CREATE TABLE UserRoles (
+CREATE TABLE IF NOT EXISTS UserRoles (
     UserID UUID NOT NULL REFERENCES Users(ID) ON DELETE CASCADE,
     RoleID UUID NOT NULL REFERENCES Roles(ID) ON DELETE CASCADE,
     PRIMARY KEY (UserID, RoleID)
 );
 
 -- 7. MealBalances
-CREATE TABLE MealBalances (
+CREATE TABLE IF NOT EXISTS MealBalances (
     ID UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     StudentID UUID NOT NULL UNIQUE REFERENCES Users(ID) ON DELETE CASCADE,
     CurrentBalance NUMERIC(10, 2) NOT NULL DEFAULT 1000.00,
@@ -81,19 +81,19 @@ CREATE TABLE MealBalances (
 );
 
 -- 8. MenuCategories
-CREATE TABLE MenuCategories (
+CREATE TABLE IF NOT EXISTS MenuCategories (
     ID UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     CategoryName VARCHAR(100) NOT NULL UNIQUE
 );
 
 -- 9. MenuCuisineType
-CREATE TABLE MenuCuisineType (
+CREATE TABLE IF NOT EXISTS MenuCuisineType (
     ID UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     CuisineType VARCHAR(100) NOT NULL UNIQUE
 );
 
 -- 10. VendorMenuCategories
-CREATE TABLE VendorMenuCategories (
+CREATE TABLE IF NOT EXISTS VendorMenuCategories (
     VendorID UUID NOT NULL REFERENCES Vendors(ID) ON DELETE CASCADE,
     FoodCategoryID UUID NOT NULL REFERENCES MenuCategories(ID) ON DELETE CASCADE,
     CuisineCategoryID UUID NOT NULL REFERENCES MenuCuisineType(ID) ON DELETE CASCADE,
@@ -101,7 +101,7 @@ CREATE TABLE VendorMenuCategories (
 );
 
 -- 11. MenuItems
-CREATE TABLE MenuItems (
+CREATE TABLE IF NOT EXISTS MenuItems (
     ID UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     VendorID UUID NOT NULL REFERENCES Vendors(ID) ON DELETE CASCADE,
     MenuCategoryID UUID NOT NULL REFERENCES MenuCategories(ID) ON DELETE RESTRICT,
@@ -111,7 +111,7 @@ CREATE TABLE MenuItems (
 );
 
 -- 12. Orders
-CREATE TABLE Orders (
+CREATE TABLE IF NOT EXISTS Orders (
     ID UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     UserID UUID NOT NULL REFERENCES Users(ID) ON DELETE RESTRICT,
     VendorID UUID NOT NULL REFERENCES Vendors(ID) ON DELETE RESTRICT,
@@ -122,7 +122,7 @@ CREATE TABLE Orders (
 );
 
 -- 13. OrderItems
-CREATE TABLE OrderItems (
+CREATE TABLE IF NOT EXISTS OrderItems (
     ID UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     OrderID UUID NOT NULL REFERENCES Orders(ID) ON DELETE CASCADE,
     ItemID UUID NOT NULL REFERENCES MenuItems(ID) ON DELETE RESTRICT,
@@ -131,7 +131,7 @@ CREATE TABLE OrderItems (
 );
 
 -- 14. OrderStatusHistory
-CREATE TABLE OrderStatusHistory (
+CREATE TABLE IF NOT EXISTS OrderStatusHistory (
     ID UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     OrderID UUID NOT NULL REFERENCES Orders(ID) ON DELETE CASCADE,
     StatusLabel VARCHAR(30) NOT NULL,
@@ -140,7 +140,7 @@ CREATE TABLE OrderStatusHistory (
 );
 
 -- 15. TransactionHistory
-CREATE TABLE TransactionHistory (
+CREATE TABLE IF NOT EXISTS TransactionHistory (
     ID UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     OrderID UUID REFERENCES Orders(ID) ON DELETE SET NULL,
     StudentID UUID NOT NULL REFERENCES Users(ID) ON DELETE CASCADE,
