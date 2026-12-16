@@ -1,1 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Search | FOOD+</title>
+  <link rel="stylesheet" href="../css/global.css" />
+</head>
+<body>
+  <header class="navbar">
+    <a href="../index.html" class="logo-link">
+      <img src="../assets/logo.png" alt="FOOD+ Logo" class="logo" onerror="this.style.display='none'" />
+      <span>FOOD+ CampusFoodLink</span>
+    </a>
 
+    <nav class="nav-links">
+      <a href="../index.html">Home</a>
+      <a href="search.html" class="active">Search</a>
+      <a href="map.html">Map</a>
+      <a href="account.html">Account</a>
+    </nav>
+
+    <span id="db-status" class="status-pill">Checking DB...</span>
+  </header>
+
+  <main class="page">
+    <h1>Search Campus Dining</h1>
+    <p>Find restaurants, food court booths, and dietary options.</p>
+
+    <div class="box">
+      <input type="text" placeholder="Search food or vendor..." />
+      <button class="btn">Search</button>
+    </div>
+
+    <div class="card-grid">
+      <div class="card">
+        <h3>Piazza Pasta</h3>
+        <p>Italian · Food Court</p>
+        <p class="green">Open until 8:00 PM</p>
+      </div>
+      <div class="card">
+        <h3>Quad Grill</h3>
+        <p>American · Food Court</p>
+        <p class="green">Open until 10:00 PM</p>
+      </div>
+      <div class="card">
+        <h3>Wok &amp; Roll</h3>
+        <p>Chinese · Food Court</p>
+        <p class="green">Open until 9:00 PM</p>
+      </div>
+    </div>
+  </main>
+
+  <script src="../js/shared.js"></script>
+</body>
+</html>
