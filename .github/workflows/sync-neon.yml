@@ -1,0 +1,22 @@
+name: Sync schema.sql to Neon
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'schema.sql'
+  workflow_dispatch:
+
+jobs:
+  apply-schema:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run schema.sql against Neon
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f schema.sql
