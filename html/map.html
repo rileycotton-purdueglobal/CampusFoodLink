@@ -1,1 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Campus Map | FOOD+</title>
+  <link rel="stylesheet" href="../css/global.css" />
+</head>
+<body>
+  <header class="navbar">
+    <a href="../index.html" class="logo-link">
+      <img src="../assets/logo.png" alt="FOOD+ Logo" class="logo" onerror="this.style.display='none'" />
+      <span>FOOD+ CampusFoodLink</span>
+    </a>
 
+    <nav class="nav-links">
+      <a href="../index.html">Home</a>
+      <a href="search.html">Search</a>
+      <a href="map.html" class="active">Map</a>
+      <a href="account.html">Account</a>
+    </nav>
+
+    <span id="db-status" class="status-pill">Checking DB...</span>
+  </header>
+
+  <main class="page">
+    <h1>Campus Map</h1>
+    <p>View vendor booths in the Food Court and Campus Center.</p>
+
+    <div class="card-grid">
+      <div class="card">
+        <h3>Booth A1 — Piazza Pasta</h3>
+        <p>Main Food Court, North Wing</p>
+      </div>
+      <div class="card">
+        <h3>Booth A2 — Quad Grill</h3>
+        <p>Main Food Court, Center</p>
+      </div>
+      <div class="card">
+        <h3>Booth B1 — Pita Cafe</h3>
+        <p>Campus Center, First Floor</p>
+      </div>
+    </div>
+  </main>
+
+  <script src="../js/shared.js"></script>
+</body>
+</html>
