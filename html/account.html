@@ -1,1 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Account | FOOD+</title>
+  <link rel="stylesheet" href="../css/global.css" />
+</head>
+<body>
+  <header class="navbar">
+    <a href="../index.html" class="logo-link">
+      <img src="../assets/logo.png" alt="FOOD+ Logo" class="logo" onerror="this.style.display='none'" />
+      <span>FOOD+ CampusFoodLink</span>
+    </a>
 
+    <nav class="nav-links">
+      <a href="../index.html">Home</a>
+      <a href="search.html">Search</a>
+      <a href="map.html">Map</a>
+      <a href="account.html" class="active">Account</a>
+    </nav>
+
+    <span id="db-status" class="status-pill">Checking DB...</span>
+  </header>
+
+  <main class="page">
+    <h1>Student Account</h1>
+    <p>Check your dining balance and recent orders.</p>
+
+    <div class="card-grid">
+      <div class="card">
+        <h3>Profile</h3>
+        <p><strong>Name:</strong> Maya Chen</p>
+        <p><strong>Student ID:</strong> #842901</p>
+      </div>
+      <div class="card">
+        <h3>Dining Balance</h3>
+        <p class="balance">$142.50</p>
+        <button class="btn">Add Funds</button>
+      </div>
+      <div class="card">
+        <h3>Dietary Preferences</h3>
+        <p>Vegetarian · Nut Allergy</p>
+      </div>
+    </div>
+  </main>
+
+  <script src="../js/shared.js"></script>
+</body>
+</html>
