@@ -1,4 +1,14 @@
 import { neon } from '@neondatabase/serverless';
+import crypto from 'crypto';
+
+function verifyPassword(password, storedValue) {
+  if (!storedValue || !storedValue.includes(':')) return false;
+  const [salt, originalHash] = storedValue.split(':');
+  const hashBuffer = crypto.scryptSync(password, salt, 64);
+  const originalBuffer = Buffer.from(originalHash, 'hex');
+  if (hashBuffer.length !== originalBuffer.length) return false;
+  return crypto.timingSafeEqual(hashBuffer, originalBuffer);
+}
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -39,7 +49,7 @@ export default async function handler(req, res) {
 
     const user = rows[0];
 
-    if (user.passwordhash !== password) {
+    if (!verifyPassword(password, user.passwordhash)) {
       return res.status(401).json({ ok: false, error: 'Incorrect password.' });
     }
 
