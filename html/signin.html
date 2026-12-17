@@ -1,1 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In | FOOD+ CampusFoodLink</title>
+  <link rel="stylesheet" href="../css/global.css" />
+  <style>
+    .auth-box {
+      max-width: 440px;
+      margin: 50px auto;
+      background: #ffffff;
+      border: 1px solid #dddddd;
+      border-radius: 10px;
+      padding: 28px;
+    }
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-bottom: 2px solid #eeeeee;
+      margin-bottom: 16px;
+    }
+    .mode-btn {
+      background: none;
+      border: none;
+      padding: 10px;
+      font-size: 15px;
+      font-weight: bold;
+      color: #666666;
+      cursor: pointer;
+    }
+    .mode-btn.active {
+      color: #143d23;
+      border-bottom: 3px solid #143d23;
+    }
+    .role-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin: 12px 0 16px;
+    }
+    .role-btn {
+      padding: 8px;
+      border: 1px solid #cccccc;
+      background: #f5f6f7;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .role-btn.active {
+      background: #143d23;
+      color: #ffffff;
+      border-color: #143d23;
+    }
+    .form-group {
+      margin-bottom: 14px;
+    }
+    .form-group label {
+      display: block;
+      font-size: 14px;
+      font-weight: bold;
+      margin-bottom: 6px;
+    }
+    .form-group input[type="text"],
+    .form-group input[type="email"],
+    .form-group input[type="password"] {
+      width: 100%;
+    }
+    .name-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .remember-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+      font-size: 14px;
+    }
+    .error-msg {
+      color: #b42318;
+      background: #fdecea;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      margin-bottom: 12px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="auth-box">
+    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 14px;">
+      <img src="../assets/logo.jpg" alt="FOOD+ Logo" class="logo" />
+      <h1 style="font-size: 22px; margin: 0;">FOOD+ CampusFoodLink</h1>
+    </div>
 
+    <!-- Switch between Sign In and Create Account -->
+    <div class="mode-tabs">
+      <button type="button" class="mode-btn active" data-mode="signin">Sign In</button>
+      <button type="button" class="mode-btn" data-mode="signup">Create Account</button>
+    </div>
+
+    <!-- 3 Role Selector Tabs -->
+    <div class="role-tabs">
+      <button type="button" class="role-btn active" data-role="Student">Student</button>
+      <button type="button" class="role-btn" data-role="Vendor">Vendor</button>
+      <button type="button" class="role-btn" data-role="Administrator">Administrator</button>
+    </div>
+
+    <div id="error-box" class="error-msg"></div>
+
+    <form id="auth-form">
+      <!-- Sign-Up Only Fields -->
+      <div id="signup-fields" hidden>
+        <div class="name-row">
+          <div class="form-group">
+            <label for="first-name">First Name</label>
+            <input type="text" id="first-name" placeholder="John" />
+          </div>
+          <div class="form-group">
+            <label for="last-name">Last Name</label>
+            <input type="text" id="last-name" placeholder="Smith" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="access-code">Role Access Code</label>
+          <input type="text" id="access-code" placeholder="e.g. STUDENT2026" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <input type="email" id="email" placeholder="student@campus.edu" required />
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" placeholder="Enter password" required />
+      </div>
+
+      <label class="remember-row">
+        <input type="checkbox" id="remember-me" checked />
+        <span>Keep me signed in</span>
+      </label>
+
+      <button type="submit" class="btn" style="width: 100%;" id="submit-btn">Sign in as Student</button>
+    </form>
+  </div>
+
+  <script src="../js/signin.js"></script>
+</body>
+</html>
