@@ -3,8 +3,140 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Search | FOOD+</title>
+  <title>Search Purdue Menus | FOOD+</title>
   <link rel="stylesheet" href="../css/global.css" />
+  <style>
+    .search-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin: 1rem 0;
+      align-items: center;
+    }
+    .search-input {
+      flex: 1;
+      min-width: 240px;
+      padding: 0.6rem 0.9rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+    .search-select {
+      padding: 0.6rem 0.9rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #fff;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+    }
+    .pill-btn {
+      padding: 0.4rem 0.85rem;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+    .pill-btn.active {
+      background: #cfb991;
+      color: #000;
+      border-color: #000;
+    }
+    .search-workspace {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .search-workspace { grid-template-columns: 1fr; }
+    }
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1rem;
+    }
+    .item-card {
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    }
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: #e2e8f0;
+      color: #0f172a;
+      margin-bottom: 0.4rem;
+    }
+    .item-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 0.85rem;
+      padding-top: 0.65rem;
+      border-top: 1px solid #f1f5f9;
+    }
+    .add-btn {
+      padding: 0.4rem 0.85rem;
+      border-radius: 8px;
+      border: none;
+      background: #1e293b;
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .add-btn:hover { background: #0f172a; }
+    .cart-panel {
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 1.25rem;
+      position: sticky;
+      top: 1rem;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+    .cart-list {
+      list-style: none;
+      padding: 0;
+      margin: 0.75rem 0;
+      border-top: 1px solid #e2e8f0;
+    }
+    .cart-list li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.5rem 0;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 0.9rem;
+    }
+    .checkout-btn {
+      width: 100%;
+      padding: 0.7rem;
+      border-radius: 8px;
+      border: none;
+      background: #cfb991;
+      color: #000;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+      margin-top: 0.75rem;
+    }
+  </style>
 </head>
 <body>
   <header class="navbar">
@@ -24,33 +156,46 @@
   </header>
 
   <main class="page">
-    <h1>Search Campus Dining</h1>
-    <p>Find restaurants, food court booths, and dietary options.</p>
+    <h1>Search Purdue Dining Menus</h1>
+    <p>Browse all 95 items across Purdue dining courts, PMU food hall vendors, bistros, and campus coffee shops.</p>
 
-    <div class="box">
-      <input type="text" placeholder="Search food or vendor..." />
-      <button class="btn">Search</button>
+    <div class="search-controls">
+      <input type="text" id="search-input" class="search-input" placeholder="Search dishes, drinks, coffee, pizza, vegan..." />
+      <select id="vendor-select" class="search-select">
+        <option value="ALL">All 19 Purdue Vendors</option>
+      </select>
     </div>
 
-    <div class="card-grid">
-      <div class="card">
-        <h3>Piazza Pasta</h3>
-        <p>Italian · Food Court</p>
-        <p class="green">Open until 8:00 PM</p>
+    <div class="filter-pills" id="category-pills">
+      <button class="pill-btn active" data-filter="ALL">All Categories</button>
+      <button class="pill-btn" data-filter="Dining Court">Dining Courts</button>
+      <button class="pill-btn" data-filter="Food Hall Vendor">PMU Food Hall</button>
+      <button class="pill-btn" data-filter="Bistro & Quick-Service Retail">Bistros & Retail</button>
+      <button class="pill-btn" data-filter="Allergen-Friendly / Nut-Free">Nut-Free / Allergen-Safe</button>
+      <button class="pill-btn" data-filter="Coffee & Campus Lounge">Coffee & Lounges</button>
+      <button class="pill-btn" data-filter="VEGETARIAN">Vegetarian / Vegan</button>
+    </div>
+
+    <div class="search-workspace">
+      <div>
+        <p id="results-count" style="font-weight:600; color:#475569; margin-top:0;"></p>
+        <div class="menu-grid" id="menu-results-grid"></div>
       </div>
-      <div class="card">
-        <h3>Quad Grill</h3>
-        <p>American · Food Court</p>
-        <p class="green">Open until 10:00 PM</p>
-      </div>
-      <div class="card">
-        <h3>Wok &amp; Roll</h3>
-        <p>Chinese · Food Court</p>
-        <p class="green">Open until 9:00 PM</p>
-      </div>
+
+      <aside class="cart-panel">
+        <h2 style="margin-top:0;">Your Campus Order</h2>
+        <p style="font-size:0.85rem; color:#475569; margin:0.25rem 0;">Items added from Purdue vendors</p>
+        <ul class="cart-list" id="cart-items-list">
+          <li style="color:#64748b;">Your order is empty.</li>
+        </ul>
+        <div style="display:flex; justify-content:space-between; font-weight:800; font-size:1.05rem; margin-top:0.5rem;">
+          <span>Total:</span>
+          <span id="cart-total">$0.00</span>
+        </div>
+        <button class="checkout-btn" id="place-order-btn">Place Campus Order</button>
+        <p id="order-feedback" style="font-size:0.85rem; color:#15803d; font-weight:600; margin-top:0.5rem;"></p>
+      </aside>
     </div>
   </main>
 
   <script src="../js/shared.js"></script>
-</body>
-</html>
