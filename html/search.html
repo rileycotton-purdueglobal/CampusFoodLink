@@ -201,219 +201,89 @@
 
   <script src="../js/shared.js"></script>
   <script>
-    // PURDUE_MENUS supplies an immediately searchable catalog for the 19 campus dining vendors.
-    const PURDUE_MENUS = [
-      { id: '30000000-0000-0000-0000-000000000001', booth: 'FORD-01', name: 'Ford Brick Oven Pizza', category: 'Dining Court', location: 'Ford Dining Court (1122 W Stadium Ave)', wait: 8, items: [
-        { name: 'Brick Oven Margherita Pizza (Vegetarian)', price: 11.50 },
-        { name: 'New York Pepperoni Brick Oven Slice', price: 11.50 },
-        { name: 'Four Cheese White Garlic Flatbread', price: 11.50 },
-        { name: 'Roasted Vegetable & Pesto Flatbread (Vegetarian)', price: 11.50 },
-        { name: 'Garlic Herb Breadsticks & Marinara', price: 4.50 }
-      ]},
-      { id: '30000000-0000-0000-0000-000000000002', booth: 'FORD-02', name: 'BoilerQ BBQ & On-the-GO!', category: 'Dining Court', location: 'Ford Dining Court (1122 W Stadium Ave)', wait: 6, items: [
-        { name: 'BoilerQ Smoked Beef Brisket Plate', price: 12.75 },
-        { name: 'Hickory Pulled Pork Sandwich', price: 11.75 },
-        { name: 'Homestyle Baked Mac & Cheese (Vegetarian)', price: 5.25 },
-        { name: 'On-the-GO! Turkey & Cheddar Sub Bag', price: 9.50 },
-        { name: 'On-the-GO! Hummus & Veggie Wrap Box (Vegan)', price: 9.25 }
-      ]},
-      { id: '30000000-0000-0000-0000-000000000003', booth: 'WILY-01', name: 'Wiley Dining Court', category: 'Dining Court', location: 'Wiley Dining Court (498 N Martin Jischke Dr)', wait: 10, items: [
-        { name: 'Wiley Custom Marinara Pasta Bowl (Vegetarian)', price: 11.50 },
-        { name: 'Carved Roast Beef & Loaded Whipped Potatoes', price: 12.50 },
-        { name: 'La Fonda Rachels Refried Beans & Fajita Bowl', price: 11.50 },
-        { name: 'Made-to-Order Veggie & Cheddar Omelet (Vegetarian)', price: 10.50 },
-        { name: 'Chargrilled Chicken Breast & Steamed Broccoli', price: 11.75 }
-      ]},
-      { id: '30000000-0000-0000-0000-000000000004', booth: 'WNDS-01', name: 'Windsor Dining Court', category: 'Dining Court', location: 'Windsor Dining Court (205 N Russell St)', wait: 8, items: [
-        { name: 'Windsor Roasted Veggie & Chickpea Curry (Vegan)', price: 11.50 },
-        { name: 'Mediterranean Falafel & Tzatziki Pita Bowl (Vegetarian)', price: 11.50 },
-        { name: 'Portobello Mushroom & Swiss Melt (Vegetarian)', price: 11.25 },
-        { name: 'Spicy Black Bean & Quinoa Burrito Bowl (Vegan)', price: 11.50 },
-        { name: 'Windsor On-the-GO! Fresh Berry & Granola Parfait', price: 6.75 }
-      ]},
-      { id: '30000000-0000-0000-0000-000000000005', booth: 'EARH-01', name: 'Earhart Dining Court', category: 'Dining Court', location: 'Earhart Dining Court (1275 1st Street)', wait: 7, items: [
-        { name: 'The Gallery Tofu Teriyaki Stir-Fry (Vegetarian)', price: 11.50 },
-        { name: 'Kung Pao Chicken & Jasmine Rice', price: 12.00 },
-        { name: 'Harissa Roasted Sweet Potato & Chickpea Bowl (Vegan)', price: 11.50 },
-        { name: 'Granite Grill Smashburger & Bent Arm Sidewinders', price: 11.75 },
-        { name: 'Pub House Battered Pollock & Tartar Sauce', price: 12.25 }
-      ]},
-      { id: '30000000-0000-0000-0000-000000000006', booth: 'HILL-01', name: 'Hillenbrand Dining Court (Nut-Free)', category: 'Allergen-Friendly / Nut-Free', location: 'Hillenbrand Dining Court (1301 3rd Street)', wait: 5, items: [
-        { name: 'SafeBytes Nut-Free & Top-9 Free Veggie Bowl (Vegan)', price: 11.25 },
-        { name: 'Big Bytes Indiana Grilled Pork Tenderloin', price: 12.25 },
-        { name: 'Build-Your-Own Nut-Free Udon Noodle Bowl', price: 11.50 },
-        { name: 'SafeBytes Herb-Roasted Chicken & OBrien Potatoes', price: 11.75 },
-        { name: 'Nut-Free SunButter & Berry Smoothie Bowl (Vegetarian)', price: 8.95 }
-      ]},
-      { id: '30000000-0000-0000-0000-000000000007', booth: 'PMU-01', name: 'Atlas Family Marketplace (PMU)', category: 'Food Hall Vendor', location: 'Purdue Memorial Union (101 Grant St)', wait: 12, items: [
-        { name: 'Atlas Marketplace Southwest Black Bean Burger (Vegetarian)', price: 9.75 },
-        { name: 'Crispy Chicken Tenders & Seasoned Fries Combo', price: 10.95 },
-        { name: 'Holy Bowls Kosher Teriyaki Chicken Rice Bowl', price: 11.50 },
-        { name: 'Chef-Crafted Chicken Caesar Salad Wrap', price: 9.25 },
-        { name: 'Boilermaker Double Cheeseburger & Chips', price: 11.25 }
-      ]},
-      { id: '30000000-0000-0000-0000-000000000008', booth: 'PMU-02', name: 'KNOW Eatery (PMU)', category: 'Allergen-Friendly / Nut-Free', location: 'Purdue Memorial Union (101 Grant St)', wait: 5, items: [
-        { name: 'KNOW Eatery Nut-Free Quinoa Harvest Bowl (Vegan)', price: 10.95 },
-        { name: 'Allergen-Free Classic Plant Burger (Vegan)', price: 12.00 },
-        { name: 'Garden Nachos with Creamy Vegan Nacho Cheeze (Vegan)', price: 14.00 },
-        { name: 'Curried Chickpea Salad Sandwich (Vegan)', price: 10.50 },
-        { name: 'Sweet Potato & Russet Mixed Fries (Vegan)', price: 5.50 }
-      ]},
-      { id: '30000000-0000-0000-0000-000000000009', booth: 'PMU-03', name: 'Leaps Coffee Shop (PMU)', category: 'Coffee & Campus Lounge', location: 'Purdue Memorial Union (201 Grant St)', wait: 4, items: [
-        { name: 'French Iced Coffee & House Cinnamon Roll', price: 6.50 },
-        { name: 'Classic Espresso Latte (16oz)', price: 4.65 },
-        { name: 'Spiced Chai Tea Latte (16oz)', price: 4.85 },
-        { name: 'Warm Butter Croissant & Jam (Vegetarian)', price: 3.95 },
-        { name: 'Cappuccino (12oz)', price: 4.00 }
-      ]},
-      { id: '30000000-0000-0000-0000-000000000010', booth: 'PMU-04', name: '8Eleven Modern Bistro', category: 'Bistro & Quick-Service Retail', location: 'Purdue Memorial Union (201 Grant St)', wait: 15, items: [
-        { name: '8Eleven Truffle Mushroom Risotto (Vegetarian)', price: 18.50 },
-        { name: 'Bistro Steak Frites with Herb Compound Butter', price: 38.00 },
-        { name: 'Pan-Seared Ora King Salmon', price: 36.00 },
-        { name: 'French Onion Gratinee Soup', price: 14.00 },
-        { name: 'Smashed Avocado Toast (Vegan Brunch)', price: 16.00 }
-      ]},
-      { id: '30000000-0000-0000-0000-000000000011', booth: 'MRRT-01', name: 'Boiler Bistro', category: 'Bistro & Quick-Service Retail', location: 'Marriott Hall (900 W State St)', wait: 7, items: [
-        { name: 'Purdue Student Farm Caprese Panini (Vegetarian)', price: 9.25 },
-        { name: 'HTM Roasted Turkey & Bacon Club Panini', price: 9.75 },
-        { name: 'Student Farm Mixed Greens & Goat Cheese Salad (Vegetarian)', price: 8.75 },
-        { name: 'Roasted Tomato Basil Bisque Cup (Vegetarian)', price: 4.50 },
-        { name: 'Artisan Flatbread Slice of the Day', price: 5.25 }
-      ]},
-      { id: '30000000-0000-0000-0000-000000000012', booth: 'TARK-01', name: 'Petes Za (Tarkington)', category: 'Bistro & Quick-Service Retail', location: 'Tarkington Hall (1165 W Stadium Ave)', wait: 9, items: [
-        { name: 'Petes Za Personal Cheese & Basil Pizza (Vegetarian)', price: 8.95 },
-        { name: 'Build-Your-Own Pepperoni & Sausage Personal Pizza', price: 9.95 },
-        { name: 'Buffalo Chicken & Ranch Personal Pizza', price: 10.25 },
-        { name: 'Garden Veggie Personal Pizza (Vegetarian)', price: 9.50 },
-        { name: 'Cheesy Garlic Breadsticks & Marinara Cup (Vegetarian)', price: 4.95 }
-      ]},
-      { id: '30000000-0000-0000-0000-000000000013', booth: 'MERD-01', name: '1bowl (Meredith)', category: 'Bistro & Quick-Service Retail', location: 'Meredith Residence Hall (201 N Russell St)', wait: 6, items: [
-        { name: '1bowl Custom Veggie & Edamame Rice Bowl (Vegetarian)', price: 9.50 },
-        { name: 'Crispy Orange Chicken & Jasmine Rice Bowl', price: 10.50 },
-        { name: 'Korean BBQ Beef & Lo Mein Noodle Bowl', price: 10.95 },
-        { name: 'Sweet Chili Tofu & Brown Rice Bowl (Vegan)', price: 9.75 },
-        { name: 'Vegetable Spring Rolls (2 pcs) (Vegan)', price: 3.50 }
-      ]},
-      { id: '30000000-0000-0000-0000-000000000014', booth: 'SHAL-01', name: 'Sushi Boss (Meredith South)', category: 'Bistro & Quick-Service Retail', location: 'Meredith South Hall (1285 3rd St)', wait: 8, items: [
-        { name: 'Sushi Boss Avocado & Cucumber Roll Box (Vegan)', price: 10.25 },
-        { name: 'Build-Your-Own Spicy Tuna & Crunch Roll', price: 11.50 },
-        { name: 'California Crab & Cream Cheese Roll', price: 10.75 },
-        { name: 'Tempura Shrimp & Eel Sauce Roll', price: 11.95 },
-        { name: 'Steamed Sea Salt Edamame Cup (Vegan)', price: 3.75 }
-      ]},
-      { id: '30000000-0000-0000-0000-000000000015', booth: 'MRRT-02', name: 'Lavazza Espresso Bar', category: 'Coffee & Campus Lounge', location: 'Marriott Hall (27 N University St)', wait: 3, items: [
-        { name: 'Lavazza Iced Caramel Latte', price: 4.75 },
-        { name: 'Italian Double Espresso Macchiato', price: 3.25 },
-        { name: 'Mixed Berry Yogurt Smoothie (Vegetarian)', price: 5.50 },
-        { name: 'Chocolate Hazelnut Croissant (Vegetarian)', price: 3.85 },
-        { name: 'Iced Vanilla Oat Milk Cold Brew (Vegan)', price: 4.95 }
-      ]},
-      { id: '30000000-0000-0000-0000-000000000016', booth: 'CAFE-01', name: 'Greyhouse Coffee & Supply Co.', category: 'Coffee & Campus Lounge', location: '1000 Mitch Daniels Blvd', wait: 6, items: [
-        { name: 'Savory Spinach & Feta Crepe (Vegetarian)', price: 8.50 },
-        { name: 'Sundrenched Veggie Crepe (Vegan)', price: 8.75 },
-        { name: 'The Rooster Egg & Cheddar Crepe', price: 8.95 },
-        { name: 'Ceremonial Matcha Green Tea Latte (16oz)', price: 5.25 },
-        { name: 'House-Roasted Dark Chocolate Mocha', price: 5.15 }
-      ]},
-      { id: '30000000-0000-0000-0000-000000000017', booth: 'CAFE-02', name: 'Ghost Coffee Roaster', category: 'Coffee & Campus Lounge', location: '750 W Stadium Ave', wait: 4, items: [
-        { name: 'Single-Origin Pour Over Coffee', price: 4.25 },
-        { name: 'Ghostly Brown Sugar Cinnamon Signature Latte', price: 5.25 },
-          { name: 'Smashed Avocado Sourdough Toast (Vegetarian)', price: 7.50 },
-        { name: 'Hot Honey Chicken & Waffle Sandwich', price: 9.50 },
-        { name: 'Small-Batch Nitro Cold Brew', price: 4.75 }
-      ]},
-      { id: '30000000-0000-0000-0000-000000000018', booth: 'MECH-01', name: 'Pi Tau Sigma Railside Cafe', category: 'Coffee & Campus Lounge', location: 'Mechanical Engineering Bldg (585 Purdue Mall)', wait: 2, items: [
-        { name: 'Railside Drip Coffee & Everything Bagel', price: 3.50 },
-        { name: 'Iced Vanilla Latte (Student Lounge)', price: 3.75 },
-        { name: 'Bacon, Egg & Cheese Breakfast Burrito', price: 4.25 },
-        { name: 'Chocolate Chip Bakery Muffin (Vegetarian)', price: 2.25 },
-        { name: 'Hot Peppermint Mocha', price: 3.95 }
-      ]},
-      { id: '30000000-0000-0000-0000-000000000019', booth: 'ELEC-01', name: 'Eta Kappa Nu Lounge', category: 'Coffee & Campus Lounge', location: 'Electrical Engineering Bldg (465 Northwestern Ave)', wait: 2, items: [
-        { name: 'HKN Lounge Iced Cold Brew & Blueberry Muffin', price: 3.75 },
-        { name: 'Hot Caramel Macchiato', price: 3.85 },
-        { name: 'Toasted Plain Bagel with Cream Cheese (Vegetarian)', price: 2.50 },
-        { name: 'Spicy Chicken Ramen Cup & Green Tea', price: 3.25 },
-        { name: 'Double Espresso Shot Over Ice', price: 2.50 }
-      ]}
-    ];
-
     let activeCategory = 'ALL';
     let cart = [];
+    let debounceTimer = null;
 
+    const searchInput = document.getElementById('search-input');
     const vendorSelect = document.getElementById('vendor-select');
-    PURDUE_MENUS.forEach(v => {
-      const opt = document.createElement('option');
-      opt.value = v.name;
-      opt.textContent = `${v.booth} — ${v.name}`;
-      vendorSelect.appendChild(opt);
-    });
+    const grid = document.getElementById('menu-results-grid');
+    const countEl = document.getElementById('results-count');
 
-    // Reads ?vendor=... from map.html so the menu page opens on the vendor selected by the map.
     const params = new URLSearchParams(window.location.search);
-    const preselectedVendor = params.get('vendor');
-    if (preselectedVendor && PURDUE_MENUS.some(v => v.name === preselectedVendor)) {
-      vendorSelect.value = preselectedVendor;
-    }
+    const initialVendor = params.get('vendor') || 'ALL';
 
-    // Filters by vendor, category, vegetarian/vegan labels, and text, then rebuilds menu cards.
-    function renderMenuResults() {
-      const query = document.getElementById('search-input').value.trim().toLowerCase();
-      const selectedVendor = vendorSelect.value;
-      const grid = document.getElementById('menu-results-grid');
-      grid.innerHTML = '';
+    async function fetchLiveMenu(isInitialLoad = false) {
+      countEl.textContent = 'Searching Purdue database...';
 
-      let matchedItems = [];
-
-      PURDUE_MENUS.forEach(vendor => {
-        if (selectedVendor !== 'ALL' && vendor.name !== selectedVendor) return;
-        if (activeCategory !== 'ALL' && activeCategory !== 'VEGETARIAN' && vendor.category !== activeCategory) return;
-
-        vendor.items.forEach(item => {
-          const textBlob = `${item.name} ${vendor.name} ${vendor.booth} ${vendor.category} ${vendor.location}`.toLowerCase();
-          if (activeCategory === 'VEGETARIAN' && !textBlob.includes('vegetarian') && !textBlob.includes('vegan')) return;
-          if (query && !textBlob.includes(query)) return;
-
-          matchedItems.push({ ...item, vendor });
-        });
+      const queryParams = new URLSearchParams({
+        q: searchInput.value.trim(),
+        vendor: isInitialLoad ? initialVendor : vendorSelect.value,
+        category: activeCategory
       });
 
-      document.getElementById('results-count').textContent = `Showing ${matchedItems.length} menu item${matchedItems.length === 1 ? '' : 's'}`;
+      try {
+        const res = await fetch(`/api/menu?${queryParams.toString()}`);
+        if (!res.ok) throw new Error('Failed to load menu');
+        const data = await res.json();
 
-      matchedItems.forEach(entry => {
+        // Populate vendor dropdown dynamically from database Vendors table
+        if (isInitialLoad && Array.isArray(data.vendors)) {
+          vendorSelect.innerHTML = '<option value="ALL">All Purdue Vendors</option>';
+          data.vendors.forEach(v => {
+            const opt = document.createElement('option');
+            opt.value = v.name;
+            opt.textContent = `${v.booth} — ${v.name}`;
+            vendorSelect.appendChild(opt);
+          });
+          if (initialVendor !== 'ALL' && data.vendors.some(v => v.name === initialVendor)) {
+            vendorSelect.value = initialVendor;
+          }
+        }
+
+        renderItems(data.items || []);
+      } catch (err) {
+        countEl.textContent = 'Unable to reach database. Check your /api/menu connection.';
+        grid.innerHTML = '';
+      }
+    }
+
+    function renderItems(items) {
+      grid.innerHTML = '';
+      countEl.textContent = `Showing ${items.length} live database item${items.length === 1 ? '' : 's'}`;
+
+      items.forEach(item => {
         const card = document.createElement('div');
         card.className = 'item-card';
         card.innerHTML = `
           <div>
-            <span class="badge">${entry.vendor.category}</span>
-            <h3 style="margin:0.25rem 0; color:#0f172a;">${entry.name}</h3>
+            <span class="badge">${item.category}</span>
+            <h3 style="margin:0.25rem 0; color:#0f172a;">${item.name}</h3>
             <p style="font-size:0.85rem; color:#475569; margin:0.25rem 0;">
-              <strong>${entry.vendor.booth}</strong> &bull; ${entry.vendor.name}
+              <strong>${item.booth}</strong> &bull; ${item.vendor_name}
             </p>
-            <p style="font-size:0.8rem; color:#64748b; margin:0;">Est. Wait: ${entry.vendor.wait} min</p>
+            <p style="font-size:0.8rem; color:#64748b; margin:0;">Est. Wait: ${item.wait ?? 5} min</p>
           </div>
           <div class="item-footer">
-            <strong style="font-size:1rem; color:#0f172a;">$${entry.price.toFixed(2)}</strong>
+            <strong style="font-size:1rem; color:#0f172a;">$${item.price.toFixed(2)}</strong>
             <button class="add-btn" type="button">+ Add to Order</button>
           </div>
         `;
-        // Each Add button carries its rendered menu entry into the in-memory campus cart.
-        card.querySelector('.add-btn').addEventListener('click', () => addToCart(entry));
+        card.querySelector('.add-btn').addEventListener('click', () => addToCart(item));
         grid.appendChild(card);
       });
     }
-    // Adds one menu item to the in-memory cart or increments an existing vendor-specific line.
-     function addToCart(entry) {
-      const existing = cart.find(c => c.name === entry.name && c.vendorName === entry.vendor.name);
+
+    function addToCart(item) {
+      const existing = cart.find(c => c.id === item.id);
       if (existing) {
         existing.qty += 1;
       } else {
-        cart.push({ name: entry.name, vendorName: entry.vendor.name, price: entry.price, qty: 1 });
+        cart.push({ id: item.id, name: item.name, vendorName: item.vendor_name, price: item.price, qty: 1 });
       }
       renderCart();
     }
 
-    // Rebuilds the order summary and totals so cart changes remain transparent to the student.
     function renderCart() {
       const list = document.getElementById('cart-items-list');
       const totalEl = document.getElementById('cart-total');
@@ -431,7 +301,6 @@
         li.innerHTML = `<span>${item.qty}x ${item.name} <small style="color:#64748b;">(${item.vendorName})</small></span> <strong>$${(item.price * item.qty).toFixed(2)}</strong>`;
         li.style.cursor = 'pointer';
         li.title = 'Click to remove 1';
-        // Clicking a cart row removes one unit or deletes the final unit of that item.
         li.addEventListener('click', () => {
           if (item.qty > 1) item.qty -= 1;
           else cart.splice(idx, 1);
@@ -442,7 +311,6 @@
       totalEl.textContent = `$${total.toFixed(2)}`;
     }
 
-    // Validates the in-memory cart, confirms a campus-pickup order, and clears the order.
     document.getElementById('place-order-btn').addEventListener('click', () => {
       const feedback = document.getElementById('order-feedback');
       if (cart.length === 0) {
@@ -457,20 +325,23 @@
       renderCart();
     });
 
-    // Live text input and vendor selection both rerun the shared menu filter pipeline.
-    document.getElementById('search-input').addEventListener('input', renderMenuResults);
-    vendorSelect.addEventListener('change', renderMenuResults);
+    // Debounce typing by 250ms so PostgreSQL isn't queried on every single keystroke
+    searchInput.addEventListener('input', () => {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => fetchLiveMenu(false), 250);
+    });
 
-    // Delegates category-pill clicks to update active state and rerender menu results.
+    vendorSelect.addEventListener('change', () => fetchLiveMenu(false));
+
     document.getElementById('category-pills').addEventListener('click', (e) => {
       if (!e.target.classList.contains('pill-btn')) return;
       document.querySelectorAll('.pill-btn').forEach(btn => btn.classList.remove('active'));
       e.target.classList.add('active');
       activeCategory = e.target.dataset.filter;
-      renderMenuResults();
+      fetchLiveMenu(false);
     });
 
-    renderMenuResults();
+    fetchLiveMenu(true);
   </script>
 </body>
 </html>
