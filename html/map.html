@@ -5,6 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Purdue Campus Dining Map | FOOD+</title>
   <link rel="stylesheet" href="../css/global.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@2.0.0-beta.6/dist/leaflet.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "leaflet": "https://cdn.jsdelivr.net/npm/leaflet@2.0.0-beta.6/dist/leaflet.js"
+      }
+    }
+  </script>
   <style>
     .map-toolbar {
       display: flex;
@@ -36,72 +44,30 @@
     @media (max-width: 900px) {
       .map-workspace { grid-template-columns: 1fr; }
     }
-
-    .campus-map-board {
-      position: relative;
+    #campus-map-board {
       width: 100%;
-      aspect-ratio: 10 / 7;
-      background: #f1f5f9;
+      height: 540px;
       border: 2px solid #cbd5e1;
       border-radius: 12px;
       overflow: hidden;
-      background-image:
-        linear-gradient(to right, rgba(148,163,184,0.18) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(148,163,184,0.18) 1px, transparent 1px);
-      background-size: 10% 10%;
+      z-index: 1;
     }
-    .zone-label {
-      position: absolute;
-      font-size: 0.72rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: #64748b;
-      pointer-events: none;
-    }
-    .booth-pin {
-      position: absolute;
-      transform: translate(-50%, -50%);
-      padding: 0.3rem 0.55rem;
-      border-radius: 8px;
-      font-size: 0.75rem;
-      font-weight: 700;
-      color: #fff;
-      background: #1e293b;
-      border: 2px solid #fff;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.22);
-      cursor: pointer;
-      white-space: nowrap;
-      transition: transform 0.12s ease, background 0.12s ease;
-    }
-    .booth-pin:hover, .booth-pin.selected {
-      transform: translate(-50%, -50%) scale(1.12);
-      background: #cfb991;
-      color: #000;
-      border-color: #000;
-      z-index: 10;
-    }
-    .booth-pin[data-category="Dining Court"] { background: #1d4ed8; }
-    .booth-pin[data-category="Food Hall Vendor"] { background: #b45309; }
-    .booth-pin[data-category="Allergen-Friendly / Nut-Free"] { background: #15803d; }
-    .booth-pin[data-category="Coffee & Campus Lounge"] { background: #6d28d9; }
-    .booth-pin[data-category="Bistro & Quick-Service Retail"] { background: #be123c; }
-
-    /* Side Detail Drawer */
     .vendor-drawer {
-      background: #fff;
+      background: #ffffff;
+      color: #0f172a;
       border: 1px solid #cbd5e1;
       border-radius: 12px;
       padding: 1.25rem;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
     }
     .badge {
       display: inline-block;
-      padding: 0.2rem 0.6rem;
+      padding: 0.25rem 0.65rem;
       border-radius: 999px;
       font-size: 0.78rem;
-      font-weight: 600;
+      font-weight: 700;
       background: #e2e8f0;
+      color: #0f172a;
       margin-bottom: 0.5rem;
     }
     .menu-list {
@@ -117,6 +83,7 @@
       padding: 0.55rem 0;
       border-bottom: 1px solid #f1f5f9;
       font-size: 0.9rem;
+      color: #1e293b;
     }
   </style>
 </head>
@@ -139,9 +106,8 @@
 
   <main class="page">
     <h1>Purdue University Campus Dining Map</h1>
-    <p>Select a booth pin or filter by dining court, PMU food hall vendor, retail spot, or campus cafe.</p>
+    <p>Explore Purdue dining courts, PMU food hall vendors, retail spots, and campus cafes on the interactive map.</p>
 
-    <!-- Category Filter Buttons -->
     <div class="map-toolbar" id="filter-bar">
       <button class="filter-btn active" data-filter="ALL">All Locations (19)</button>
       <button class="filter-btn" data-filter="Dining Court">Dining Courts</button>
@@ -152,15 +118,10 @@
     </div>
 
     <div class="map-workspace">
-      <div class="campus-map-board" id="campus-map-board">
-        <span class="zone-label" style="top: 12%; left: 32%;">North Residential Halls</span>
-        <span class="zone-label" style="top: 56%; left: 16%;">West Residential Halls</span>
-        <span class="zone-label" style="top: 34%; left: 58%;">Academic / Engineering Mall</span>
-        <span class="zone-label" style="top: 63%; left: 64%;">Purdue Memorial Union (PMU)</span>
-      </div>
+      <div id="campus-map-board"></div>
 
       <aside class="vendor-drawer" id="vendor-drawer">
-        <p style="color:#64748b; margin:0;">Click any booth pin on the map or a card below to view hours, wait times, and menu items.</p>
+        <p style="color:#475569; margin:0;">Click any pin on the map or a card below to view hours, wait times, and menu items.</p>
       </aside>
     </div>
 
@@ -169,49 +130,51 @@
   </main>
 
   <script src="../js/shared.js"></script>
-  <script>
+  <script type="module">
+    import { LeafletMap, TileLayer, LayerGroup, Marker } from 'leaflet';
     const FALLBACK_PURDUE_DATA = [
-      { id: '30000000-0000-0000-0000-000000000001', booth: 'FORD-01', name: 'Ford Brick Oven Pizza', category: 'Dining Court', x: 420, y: 180, location: 'Ford Dining Court (1122 W Stadium Ave)', hours: '11:00 AM – 8:00 PM', wait: 8, menu: [{ name: 'Brick Oven Margherita Pizza (Vegetarian)', price: 11.50 }, { name: 'New York Pepperoni Brick Oven Slice', price: 11.50 }, { name: 'Four Cheese White Garlic Flatbread', price: 11.50 }] },
-      { id: '30000000-0000-0000-0000-000000000002', booth: 'FORD-02', name: 'BoilerQ BBQ & On-the-GO!', category: 'Dining Court', x: 455, y: 215, location: 'Ford Dining Court (1122 W Stadium Ave)', hours: '7:00 AM – 8:00 PM', wait: 6, menu: [{ name: 'BoilerQ Smoked Beef Brisket Plate', price: 12.75 }, { name: 'Hickory Pulled Pork Sandwich', price: 11.75 }, { name: 'On-the-GO! Turkey & Cheddar Sub Bag', price: 9.50 }] },
-      { id: '30000000-0000-0000-0000-000000000003', booth: 'WILY-01', name: 'Wiley Dining Court', category: 'Dining Court', x: 380, y: 310, location: 'Wiley Dining Court (498 N Martin Jischke Dr)', hours: '7:00 AM – 8:00 PM', wait: 10, menu: [{ name: 'Wiley Custom Marinara Pasta Bowl (Vegetarian)', price: 11.50 }, { name: 'Carved Roast Beef & Loaded Whipped Potatoes', price: 12.50 }] },
-      { id: '30000000-0000-0000-0000-000000000004', booth: 'WNDS-01', name: 'Windsor Dining Court', category: 'Dining Court', x: 470, y: 420, location: 'Windsor Dining Court (205 N Russell St)', hours: '10:00 AM – 8:00 PM', wait: 8, menu: [{ name: 'Windsor Roasted Veggie & Chickpea Curry (Vegan)', price: 11.50 }, { name: 'Mediterranean Falafel & Tzatziki Pita Bowl', price: 11.50 }] },
-      { id: '30000000-0000-0000-0000-000000000005', booth: 'EARH-01', name: 'Earhart Dining Court', category: 'Dining Court', x: 260, y: 430, location: 'Earhart Dining Court (1275 1st Street)', hours: '7:00 AM – 8:00 PM', wait: 7, menu: [{ name: 'The Gallery Tofu Teriyaki Stir-Fry (Vegetarian)', price: 11.50 }, { name: 'Kung Pao Chicken & Jasmine Rice', price: 12.00 }] },
-      { id: '30000000-0000-0000-0000-000000000006', booth: 'HILL-01', name: 'Hillenbrand Dining Court (Nut-Free)', category: 'Allergen-Friendly / Nut-Free', x: 210, y: 390, location: 'Hillenbrand Dining Court (1301 3rd Street)', hours: '10:00 AM – 8:00 PM', wait: 5, menu: [{ name: 'SafeBytes Nut-Free & Top-9 Free Veggie Bowl', price: 11.25 }, { name: 'Big Bytes Indiana Grilled Pork Tenderloin', price: 12.25 }] },
-      { id: '30000000-0000-0000-0000-000000000007', booth: 'PMU-01', name: 'Atlas Family Marketplace (PMU)', category: 'Food Hall Vendor', x: 690, y: 470, location: 'Purdue Memorial Union (101 Grant St)', hours: '7:30 AM – 9:00 PM', wait: 12, menu: [{ name: 'Atlas Marketplace Southwest Black Bean Burger', price: 9.75 }, { name: 'Crispy Chicken Tenders & Seasoned Fries Combo', price: 10.95 }] },
-      { id: '30000000-0000-0000-0000-000000000008', booth: 'PMU-02', name: 'KNOW Eatery (PMU)', category: 'Allergen-Friendly / Nut-Free', x: 735, y: 505, location: 'Purdue Memorial Union (101 Grant St)', hours: '10:30 AM – 7:00 PM', wait: 5, menu: [{ name: 'KNOW Eatery Nut-Free Quinoa Harvest Bowl', price: 10.95 }, { name: 'Allergen-Free Classic Plant Burger', price: 12.00 }] },
-      { id: '30000000-0000-0000-0000-000000000009', booth: 'PMU-03', name: 'Leaps Coffee Shop (PMU)', category: 'Coffee & Campus Lounge', x: 775, y: 465, location: 'Purdue Memorial Union (201 Grant St)', hours: '6:30 AM – 6:00 PM', wait: 4, menu: [{ name: 'French Iced Coffee & House Cinnamon Roll', price: 6.50 }, { name: 'Classic Espresso Latte (16oz)', price: 4.65 }] },
-      { id: '30000000-0000-0000-0000-000000000010', booth: 'PMU-04', name: '8Eleven Modern Bistro', category: 'Bistro & Quick-Service Retail', x: 785, y: 425, location: 'Purdue Memorial Union (201 Grant St)', hours: '11:00 AM – 10:00 PM', wait: 15, menu: [{ name: '8Eleven Truffle Mushroom Risotto (Vegetarian)', price: 18.50 }, { name: 'Bistro Steak Frites with Herb Compound Butter', price: 38.00 }] },
-      { id: '30000000-0000-0000-0000-000000000011', booth: 'MRRT-01', name: 'Boiler Bistro', category: 'Bistro & Quick-Service Retail', x: 490, y: 490, location: 'Marriott Hall (900 W State St)', hours: '11:00 AM – 2:00 PM', wait: 7, menu: [{ name: 'Purdue Student Farm Caprese Panini (Vegetarian)', price: 9.25 }, { name: 'HTM Roasted Turkey & Bacon Club Panini', price: 9.75 }] },
-      { id: '30000000-0000-0000-0000-000000000012', booth: 'TARK-01', name: 'Petes Za (Tarkington)', category: 'Bistro & Quick-Service Retail', x: 395, y: 240, location: 'Tarkington Hall (1165 W Stadium Ave)', hours: '4:00 PM – 9:00 PM', wait: 9, menu: [{ name: 'Petes Za Personal Cheese & Basil Pizza', price: 8.95 }, { name: 'Garden Veggie Personal Pizza (Vegetarian)', price: 9.50 }] },
-      { id: '30000000-0000-0000-0000-000000000013', booth: 'MERD-01', name: '1bowl (Meredith)', category: 'Bistro & Quick-Service Retail', x: 350, y: 440, location: 'Meredith Residence Hall (201 N Russell St)', hours: '11:00 AM – 8:00 PM', wait: 6, menu: [{ name: '1bowl Custom Veggie & Edamame Rice Bowl', price: 9.50 }, { name: 'Crispy Orange Chicken & Jasmine Rice Bowl', price: 10.50 }] },
-      { id: '30000000-0000-0000-0000-000000000014', booth: 'SHAL-01', name: 'Sushi Boss (Meredith South)', category: 'Bistro & Quick-Service Retail', x: 230, y: 470, location: 'Meredith South Hall (1285 3rd St)', hours: '11:00 AM – 8:00 PM', wait: 8, menu: [{ name: 'Sushi Boss Avocado & Cucumber Roll Box', price: 10.25 }, { name: 'Build-Your-Own Spicy Tuna & Crunch Roll', price: 11.50 }] },
-      { id: '30000000-0000-0000-0000-000000000015', booth: 'MRRT-02', name: 'Lavazza Espresso Bar', category: 'Coffee & Campus Lounge', x: 535, y: 525, location: 'Marriott Hall (27 N University St)', hours: '7:30 AM – 5:00 PM', wait: 3, menu: [{ name: 'Lavazza Iced Caramel Latte', price: 4.75 }, { name: 'Italian Double Espresso Macchiato', price: 3.25 }] },
-      { id: '30000000-0000-0000-0000-000000000016', booth: 'CAFE-01', name: 'Greyhouse Coffee & Supply Co.', category: 'Coffee & Campus Lounge', x: 430, y: 540, location: '1000 Mitch Daniels Blvd', hours: '7:00 AM – 10:00 PM', wait: 6, menu: [{ name: 'Savory Spinach & Feta Crepe (Vegetarian)', price: 8.50 }, { name: 'Ceremonial Matcha Green Tea Latte (16oz)', price: 5.25 }] },
-      { id: '30000000-0000-0000-0000-000000000017', booth: 'CAFE-02', name: 'Ghost Coffee Roaster', category: 'Coffee & Campus Lounge', x: 540, y: 195, location: '750 W Stadium Ave', hours: '7:00 AM – 5:00 PM', wait: 4, menu: [{ name: 'Single-Origin Pour Over Coffee', price: 4.25 }, { name: 'Ghostly Brown Sugar Cinnamon Signature Latte', price: 5.25 }] },
-      { id: '30000000-0000-0000-0000-000000000018', booth: 'MECH-01', name: 'Pi Tau Sigma Railside Cafe', category: 'Coffee & Campus Lounge', x: 630, y: 290, location: 'Mechanical Engineering Bldg (585 Purdue Mall)', hours: '8:00 AM – 4:30 PM', wait: 2, menu: [{ name: 'Railside Drip Coffee & Everything Bagel', price: 3.50 }, { name: 'Bacon, Egg & Cheese Breakfast Burrito', price: 4.25 }] },
-      { id: '30000000-0000-0000-0000-000000000019', booth: 'ELEC-01', name: 'Eta Kappa Nu Lounge', category: 'Coffee & Campus Lounge', x: 685, y: 250, location: 'Electrical Engineering Bldg (465 Northwestern Ave)', hours: '8:30 AM – 5:00 PM', wait: 2, menu: [{ name: 'HKN Lounge Iced Cold Brew & Blueberry Muffin', price: 3.75 }, { name: 'Hot Caramel Macchiato', price: 3.85 }] }
- ];
+      { id: '30000000-0000-0000-0000-000000000001', booth: 'FORD-01', name: 'Ford Brick Oven Pizza', category: 'Dining Court', lat: 40.43215, lng: -86.91955, location: 'Ford Dining Court (1122 W Stadium Ave)', hours: '11:00 AM – 8:00 PM', wait: 8, menu: [{ name: 'Brick Oven Margherita Pizza (Vegetarian)', price: 11.50 }, { name: 'New York Pepperoni Brick Oven Slice', price: 11.50 }, { name: 'Four Cheese White Garlic Flatbread', price: 11.50 }] },
+      { id: '30000000-0000-0000-0000-000000000002', booth: 'FORD-02', name: 'BoilerQ BBQ & On-the-GO!', category: 'Dining Court', lat: 40.43195, lng: -86.91915, location: 'Ford Dining Court (1122 W Stadium Ave)', hours: '7:00 AM – 8:00 PM', wait: 6, menu: [{ name: 'BoilerQ Smoked Beef Brisket Plate', price: 12.75 }, { name: 'Hickory Pulled Pork Sandwich', price: 11.75 }, { name: 'On-the-GO! Turkey & Cheddar Sub Bag', price: 9.50 }] },
+      { id: '30000000-0000-0000-0000-000000000003', booth: 'WILY-01', name: 'Wiley Dining Court', category: 'Dining Court', lat: 40.42855, lng: -86.92080, location: 'Wiley Dining Court (498 N Martin Jischke Dr)', hours: '7:00 AM – 8:00 PM', wait: 10, menu: [{ name: 'Wiley Custom Marinara Pasta Bowl (Vegetarian)', price: 11.50 }, { name: 'Carved Roast Beef & Loaded Whipped Potatoes', price: 12.50 }] },
+      { id: '30000000-0000-0000-0000-000000000004', booth: 'WNDS-01', name: 'Windsor Dining Court', category: 'Dining Court', lat: 40.42665, lng: -86.92115, location: 'Windsor Dining Court (205 N Russell St)', hours: '10:00 AM – 8:00 PM', wait: 8, menu: [{ name: 'Windsor Roasted Veggie & Chickpea Curry (Vegan)', price: 11.50 }, { name: 'Mediterranean Falafel & Tzatziki Pita Bowl', price: 11.50 }] },
+      { id: '30000000-0000-0000-0000-000000000005', booth: 'EARH-01', name: 'Earhart Dining Court', category: 'Dining Court', lat: 40.42560, lng: -86.92500, location: 'Earhart Dining Court (1275 1st Street)', hours: '7:00 AM – 8:00 PM', wait: 7, menu: [{ name: 'The Gallery Tofu Teriyaki Stir-Fry (Vegetarian)', price: 11.50 }, { name: 'Kung Pao Chicken & Jasmine Rice', price: 12.00 }] },
+      { id: '30000000-0000-0000-0000-000000000006', booth: 'HILL-01', name: 'Hillenbrand Dining Court (Nut-Free)', category: 'Allergen-Friendly / Nut-Free', lat: 40.42685, lng: -86.92670, location: 'Hillenbrand Dining Court (1301 3rd Street)', hours: '10:00 AM – 8:00 PM', wait: 5, menu: [{ name: 'SafeBytes Nut-Free & Top-9 Free Veggie Bowl', price: 11.25 }, { name: 'Big Bytes Indiana Grilled Pork Tenderloin', price: 12.25 }] },
+      { id: '30000000-0000-0000-0000-000000000007', booth: 'PMU-01', name: 'Atlas Family Marketplace (PMU)', category: 'Food Hall Vendor', lat: 40.42475, lng: -86.91145, location: 'Purdue Memorial Union (101 Grant St)', hours: '7:30 AM – 9:00 PM', wait: 12, menu: [{ name: 'Atlas Marketplace Southwest Black Bean Burger', price: 9.75 }, { name: 'Crispy Chicken Tenders & Seasoned Fries Combo', price: 10.95 }] },
+      { id: '30000000-0000-0000-0000-000000000008', booth: 'PMU-02', name: 'KNOW Eatery (PMU)', category: 'Allergen-Friendly / Nut-Free', lat: 40.42455, lng: -86.91115, location: 'Purdue Memorial Union (101 Grant St)', hours: '10:30 AM – 7:00 PM', wait: 5, menu: [{ name: 'KNOW Eatery Nut-Free Quinoa Harvest Bowl', price: 10.95 }, { name: 'Allergen-Free Classic Plant Burger', price: 12.00 }] },
+      { id: '30000000-0000-0000-0000-000000000009', booth: 'PMU-03', name: 'Leaps Coffee Shop (PMU)', category: 'Coffee & Campus Lounge', lat: 40.42505, lng: -86.91085, location: 'Purdue Memorial Union (201 Grant St)', hours: '6:30 AM – 6:00 PM', wait: 4, menu: [{ name: 'French Iced Coffee & House Cinnamon Roll', price: 6.50 }, { name: 'Classic Espresso Latte (16oz)', price: 4.65 }] },
+      { id: '30000000-0000-0000-0000-000000000010', booth: 'PMU-04', name: '8Eleven Modern Bistro', category: 'Bistro & Quick-Service Retail', lat: 40.42525, lng: -86.91065, location: 'Purdue Memorial Union (201 Grant St)', hours: '11:00 AM – 10:00 PM', wait: 15, menu: [{ name: '8Eleven Truffle Mushroom Risotto (Vegetarian)', price: 18.50 }, { name: 'Bistro Steak Frites with Herb Compound Butter', price: 38.00 }] },
+      { id: '30000000-0000-0000-0000-000000000011', booth: 'MRRT-01', name: 'Boiler Bistro', category: 'Bistro & Quick-Service Retail', lat: 40.42425, lng: -86.91785, location: 'Marriott Hall (900 W State St)', hours: '11:00 AM – 2:00 PM', wait: 7, menu: [{ name: 'Purdue Student Farm Caprese Panini (Vegetarian)', price: 9.25 }, { name: 'HTM Roasted Turkey & Bacon Club Panini', price: 9.75 }] },
+      { id: '30000000-0000-0000-0000-000000000012', booth: 'TARK-01', name: 'Petes Za (Tarkington)', category: 'Bistro & Quick-Service Retail', lat: 40.43075, lng: -86.92045, location: 'Tarkington Hall (1165 W Stadium Ave)', hours: '4:00 PM – 9:00 PM', wait: 9, menu: [{ name: 'Petes Za Personal Cheese & Basil Pizza', price: 8.95 }, { name: 'Garden Veggie Personal Pizza (Vegetarian)', price: 9.50 }] },
+      { id: '30000000-0000-0000-0000-000000000013', booth: 'MERD-01', name: '1bowl (Meredith)', category: 'Bistro & Quick-Service Retail', lat: 40.42635, lng: -86.92250, location: 'Meredith Residence Hall (201 N Russell St)', hours: '11:00 AM – 8:00 PM', wait: 6, menu: [{ name: '1bowl Custom Veggie & Edamame Rice Bowl', price: 9.50 }, { name: 'Crispy Orange Chicken & Jasmine Rice Bowl', price: 10.50 }] },
+      { id: '30000000-0000-0000-0000-000000000014', booth: 'SHAL-01', name: 'Sushi Boss (Meredith South)', category: 'Bistro & Quick-Service Retail', lat: 40.42585, lng: -86.92585, location: 'Meredith South Hall (1285 3rd St)', hours: '11:00 AM – 8:00 PM', wait: 8, menu: [{ name: 'Sushi Boss Avocado & Cucumber Roll Box', price: 10.25 }, { name: 'Build-Your-Own Spicy Tuna & Crunch Roll', price: 11.50 }] },
+      { id: '30000000-0000-0000-0000-000000000015', booth: 'MRRT-02', name: 'Lavazza Espresso Bar', category: 'Coffee & Campus Lounge', lat: 40.42450, lng: -86.91755, location: 'Marriott Hall (27 N University St)', hours: '7:30 AM – 5:00 PM', wait: 3, menu: [{ name: 'Lavazza Iced Caramel Latte', price: 4.75 }, { name: 'Italian Double Espresso Macchiato', price: 3.25 }] },
+      { id: '30000000-0000-0000-0000-000000000016', booth: 'CAFE-01', name: 'Greyhouse Coffee & Supply Co.', category: 'Coffee & Campus Lounge', lat: 40.42415, lng: -86.91915, location: '1000 Mitch Daniels Blvd', hours: '7:00 AM – 10:00 PM', wait: 6, menu: [{ name: 'Savory Spinach & Feta Crepe (Vegetarian)', price: 8.50 }, { name: 'Ceremonial Matcha Green Tea Latte (16oz)', price: 5.25 }] },
+      { id: '30000000-0000-0000-0000-000000000017', booth: 'CAFE-02', name: 'Ghost Coffee Roaster', category: 'Coffee & Campus Lounge', lat: 40.43160, lng: -86.91540, location: '750 W Stadium Ave', hours: '7:00 AM – 5:00 PM', wait: 4, menu: [{ name: 'Single-Origin Pour Over Coffee', price: 4.25 }, { name: 'Ghostly Brown Sugar Cinnamon Signature Latte', price: 5.25 }] },
+      { id: '30000000-0000-0000-0000-000000000018', booth: 'MECH-01', name: 'Pi Tau Sigma Railside Cafe', category: 'Coffee & Campus Lounge', lat: 40.42885, lng: -86.91305, location: 'Mechanical Engineering Bldg (585 Purdue Mall)', hours: '8:00 AM – 4:30 PM', wait: 2, menu: [{ name: 'Railside Drip Coffee & Everything Bagel', price: 3.50 }, { name: 'Bacon, Egg & Cheese Breakfast Burrito', price: 4.25 }] },
+      { id: '30000000-0000-0000-0000-000000000019', booth: 'ELEC-01', name: 'Eta Kappa Nu Lounge', category: 'Coffee & Campus Lounge', lat: 40.42860, lng: -86.91180, location: 'Electrical Engineering Bldg (465 Northwestern Ave)', hours: '8:30 AM – 5:00 PM', wait: 2, menu: [{ name: 'HKN Lounge Iced Cold Brew & Blueberry Muffin', price: 3.75 }, { name: 'Hot Caramel Macchiato', price: 3.85 }] }
+    ];
+      let allVendors = [...FALLBACK_PURDUE_DATA];
+    let selectedVendorId = allVendors[0].id;
+    let currentFilter = 'ALL';
+    let markersById = {};
 
-    let allVendors = [];
-    let selectedVendorId = null;
+    const map = new LeafletMap('campus-map-board').setView([40.4278, -86.9178], 15);
 
-    async function loadMapData() {
-      try {
-        const res = await fetch('/api/vendors');
-        if (!res.ok) throw new Error('API not ready');
-        allVendors = await res.json();
-      } catch (err) {
-        allVendors = FALLBACK_PURDUE_DATA;
-      }
-      renderMap('ALL');
-      if (allVendors.length > 0) selectVendor(allVendors[0].id);
-    }
+    const tileHost = ['basemaps', 'cartocdn', 'com'].join('.');
+    new TileLayer(`https://{s}.${tileHost}/light_all/{z}/{x}/{y}{r}.png`, {
+      attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
+      subdomains: 'abcd',
+      maxZoom: 19
+    }).addTo(map);
+
+    const markerLayer = new LayerGroup().addTo(map);
 
     function renderMap(filterCategory) {
-      const board = document.getElementById('campus-map-board');
-      const grid = document.getElementById('vendor-card-grid');
+      currentFilter = filterCategory;
+      markerLayer.clearLayers();
+      markersById = {};
 
-      board.querySelectorAll('.booth-pin').forEach(el => el.remove());
+      const grid = document.getElementById('vendor-card-grid');
       grid.innerHTML = '';
 
       const filtered = filterCategory === 'ALL'
@@ -219,16 +182,12 @@
         : allVendors.filter(v => v.category === filterCategory);
 
       filtered.forEach(vendor => {
-        const pin = document.createElement('button');
-        pin.className = 'booth-pin' + (vendor.id === selectedVendorId ? ' selected' : '');
-        pin.dataset.id = vendor.id;
-        pin.dataset.category = vendor.category;
-        pin.style.left = `${(vendor.x / 1000) * 100}%`;
-        pin.style.top = `${(vendor.y / 700) * 100}%`;
-        pin.textContent = vendor.booth;
-        pin.title = `${vendor.booth} — ${vendor.name}`;
-        pin.addEventListener('click', () => selectVendor(vendor.id));
-        board.appendChild(pin);
+        const marker = new Marker([vendor.lat, vendor.lng])
+          .addTo(markerLayer)
+          .bindTooltip(`${vendor.booth} — ${vendor.name}`, { direction: 'top' })
+          .on('click', () => selectVendor(vendor.id, true));
+
+        markersById[vendor.id] = marker;
 
         const card = document.createElement('div');
         card.className = 'card';
@@ -237,24 +196,30 @@
           <span class="badge">${vendor.category}</span>
           <h3>${vendor.booth} — ${vendor.name}</h3>
           <p>${vendor.location}</p>
-          <p style="font-size:0.85rem; color:#64748b;">Hours: ${vendor.hours} &bull; Est. Wait: ${vendor.wait} min</p>
+          <p style="font-size:0.85rem; color:#475569; margin-top:0.4rem;">
+            Hours: ${vendor.hours} &bull; Est. Wait: ${vendor.wait} min
+          </p>
         `;
         card.addEventListener('click', () => {
-          selectVendor(vendor.id);
+          selectVendor(vendor.id, true);
           document.getElementById('campus-map-board').scrollIntoView({ behavior: 'smooth' });
         });
         grid.appendChild(card);
       });
     }
 
-    function selectVendor(vendorId) {
+    function selectVendor(vendorId, panToMarker = false) {
       selectedVendorId = vendorId;
       const vendor = allVendors.find(v => v.id === vendorId);
       if (!vendor) return;
 
-      document.querySelectorAll('.booth-pin').forEach(pin => {
-        pin.classList.toggle('selected', pin.dataset.id === vendorId);
-      });
+      if (markersById[vendorId]) {
+        markersById[vendorId].openTooltip();
+      }
+
+      if (panToMarker && vendor.lat && vendor.lng) {
+        map.panTo([vendor.lat, vendor.lng]);
+      }
 
       const drawer = document.getElementById('vendor-drawer');
       const menuHtml = (vendor.menu || []).map(item => `
@@ -266,19 +231,41 @@
 
       drawer.innerHTML = `
         <span class="badge">${vendor.category}</span>
-        <h2 style="margin:0.25rem 0;">${vendor.booth} — ${vendor.name}</h2>
-        <p style="color:#475569; margin:0.25rem 0 0.75rem;">${vendor.location}</p>
-        <p style="margin:0.25rem 0;"><strong>Hours:</strong> ${vendor.hours}</p>
-        <p style="margin:0.25rem 0;"><strong>Estimated Wait:</strong> ${vendor.wait} mins</p>
-        <h3 style="margin:1rem 0 0.25rem; font-size:1rem;">Featured Menu</h3>
-        <ul class="menu-list">
-          ${menuHtml}
-        </ul>
-        <a href="search.html?vendor=${encodeURIComponent(vendor.name)}" style="display:inline-block; margin-top:1rem; font-weight:600;">
+        <h2 style="margin:0.25rem 0; color:#0f172a;">${vendor.booth} — ${vendor.name}</h2>
+        <p style="margin:0.25rem 0; color:#334155;">${vendor.location}</p>
+        <p style="font-size:0.9rem; color:#475569;">
+          <strong>Hours:</strong> ${vendor.hours}<br/>
+          <strong>Est. Wait:</strong> ${vendor.wait} mins
+        </p>
+        <h3 style="margin:1rem 0 0.25rem; font-size:1rem; color:#0f172a;">Featured Menu</h3>
+        <ul class="menu-list">${menuHtml}</ul>
+        <a href="search.html?vendor=${encodeURIComponent(vendor.name)}" style="display:inline-block; margin-top:1rem; font-weight:700; color:#1d4ed8;">
           View Full Menu &amp; Order &rarr;
         </a>
       `;
     }
+
+    renderMap('ALL');
+    selectVendor(selectedVendorId, false);
+
+    (async function syncLiveBackend() {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 1500);
+      try {
+        const res = await fetch('/api/vendors', { signal: controller.signal });
+        clearTimeout(timeoutId);
+        if (res.ok) {
+          const liveData = await res.json();
+          if (Array.isArray(liveData) && liveData.length > 0) {
+            allVendors = liveData;
+            renderMap(currentFilter);
+            selectVendor(selectedVendorId, false);
+          }
+        }
+      } catch (err) {
+        // Fallback already rendered instantly
+      }
+    })();
 
     document.getElementById('filter-bar').addEventListener('click', (e) => {
       if (!e.target.classList.contains('filter-btn')) return;
@@ -286,8 +273,6 @@
       e.target.classList.add('active');
       renderMap(e.target.dataset.filter);
     });
-
-    loadMapData();
   </script>
 </body>
 </html>
