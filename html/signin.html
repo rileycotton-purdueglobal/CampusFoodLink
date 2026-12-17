@@ -71,12 +71,18 @@
       grid-template-columns: 1fr 1fr;
       gap: 10px;
     }
-    .remember-row {
+     .remember-row {
       display: flex;
       align-items: center;
+      justify-content: flex-start;
       gap: 8px;
       margin-bottom: 16px;
       font-size: 14px;
+      cursor: pointer;
+    }
+    .remember-row input[type="checkbox"] {
+      width: auto;
+      margin: 0;
     }
     .error-msg {
       color: #b42318;
