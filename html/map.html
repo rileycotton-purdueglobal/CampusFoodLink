@@ -160,10 +160,10 @@
 
     const map = new LeafletMap('campus-map-board').setView([40.4278, -86.9178], 15);
 
-    const tileHost = ['basemaps', 'cartocdn', 'com'].join('.');
-    new TileLayer(`https://{s}.${tileHost}/light_all/{z}/{x}/{y}{r}.png`, {
-      attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
-      subdomains: 'abcd',
+       const osmHost = ['tile', 'openstreetmap', 'org'].join('.');
+    new TileLayer(`https://{s}.${osmHost}/{z}/{x}/{y}.png`, {
+      attribution: '&copy; OpenStreetMap contributors',
+      subdomains: 'abc',
       maxZoom: 19
     }).addTo(map);
 
