@@ -5,11 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>FOOD+ | CampusFoodLink</title>
   <link rel="stylesheet" href="css/global.css" />
+  <script>
+    // Redirect to sign-in page if there is no remembered session
+    const savedUser = localStorage.getItem('cfl_user') || sessionStorage.getItem('cfl_user');
+    if (!savedUser) {
+      window.location.replace('html/signin.html');
+    }
+  </script>
 </head>
 <body>
   <header class="navbar">
     <a href="index.html" class="logo-link">
-      <img src="assets/logo.jpg" alt="FOOD+ Logo" class="logo" onerror="this.style.display='none'" />
+      <img src="assets/logo.jpg" alt="FOOD+ Logo" class="logo" />
       <span>FOOD+ CampusFoodLink</span>
     </a>
 
@@ -20,7 +27,11 @@
       <a href="html/account.html">Account</a>
     </nav>
 
-    <span id="db-status" class="status-pill">Checking DB...</span>
+    <div style="display: flex; align-items: center; gap: 10px;">
+      <span id="user-badge" class="status-pill connected"></span>
+      <span id="db-status" class="status-pill">Checking DB...</span>
+      <button id="signout-btn" class="btn" style="padding: 6px 12px; font-size: 13px;">Sign Out</button>
+    </div>
   </header>
 
   <script src="js/shared.js"></script>
