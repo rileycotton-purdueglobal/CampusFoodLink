@@ -1,10 +1,9 @@
+const rawUser = localStorage.getItem('cfl_user') || sessionStorage.getItem('cfl_user');
+const sessionUser = rawUser ? JSON.parse(rawUser) : null;
+
 async function loadAccountPage() {
-  const raw = localStorage.getItem('cfl_user') || sessionStorage.getItem('cfl_user');
-  if (!raw) return;
+  if (!sessionUser) return;
 
-  const sessionUser = JSON.parse(raw);
-
-  // Immediately fill from saved session so there is no flicker
   document.getElementById('account-heading').textContent = `${sessionUser.role} Account`;
   document.getElementById('profile-name').textContent = `${sessionUser.firstName} ${sessionUser.lastName}`;
   document.getElementById('profile-email').textContent = sessionUser.email;
@@ -13,10 +12,8 @@ async function loadAccountPage() {
 
   const balanceCard = document.getElementById('balance-card');
   const balanceAmountEl = document.getElementById('balance-amount');
-  const addFundsBtn = document.getElementById('add-funds-btn');
   const txListEl = document.getElementById('tx-list');
 
-  // Hide Meal Balance card for Vendor / Administrator roles
   if (sessionUser.role !== 'Student') {
     balanceCard.hidden = true;
   }
@@ -49,31 +46,31 @@ async function loadAccountPage() {
   } catch (err) {
     balanceAmountEl.textContent = 'Unavailable';
   }
+}
 
-  // Handle "+ Add $25.00" button click
-  if (addFundsBtn) {
-    addFundsBtn.addEventListener('click', async () => {
-      addFundsBtn.disabled = true;
-      addFundsBtn.textContent = 'Adding...';
+const addFundsBtn = document.getElementById('add-funds-btn');
+if (addFundsBtn && sessionUser) {
+  addFundsBtn.addEventListener('click', async () => {
+    addFundsBtn.disabled = true;
+    addFundsBtn.textContent = 'Adding...';
 
-      try {
-        const res = await fetch('/api/account', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ userId: sessionUser.id, amount: 25 })
-        });
-        const data = await res.json();
+    try {
+      const res = await fetch('/api/account', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId: sessionUser.id, amount: 25 })
+      });
+      const data = await res.json();
 
-        if (data.ok) {
-          balanceAmountEl.textContent = `$${data.balance.toFixed(2)}`;
-          loadAccountPage(); // Refresh transaction list
-        }
-      } finally {
-        addFundsBtn.disabled = false;
-        addFundsBtn.textContent = 'Add $25.00 Funds';
+      if (data.ok) {
+        document.getElementById('balance-amount').textContent = `$${data.balance.toFixed(2)}`;
+        await loadAccountPage();
       }
-    });
-  }
+    } finally {
+      addFundsBtn.disabled = false;
+      addFundsBtn.textContent = 'Add $25.00 Funds';
+    }
+  });
 }
 
 loadAccountPage();
