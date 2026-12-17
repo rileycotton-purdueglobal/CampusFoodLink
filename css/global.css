@@ -145,3 +145,35 @@ input {
   font-weight: bold;
   color: #143d23;
 }
+input[type="checkbox"],
+input[type="radio"] {
+  width: auto;
+}
+@media (max-width: 768px) {
+  .navbar {
+    flex-wrap: wrap;
+    padding: 12px 16px;
+  }
+
+  .nav-links {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+    overflow-x: auto;
+    padding-top: 8px;
+    border-top: 1px solid #eeeeee;
+  }
+
+  .nav-links a {
+    padding: 6px 10px;
+    font-size: 14px;
+  }
+
+  .box {
+    flex-direction: column;
+  }
+
+  .box input {
+    width: 100%;
+  }
+}
