@@ -5,6 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Account | FOOD+</title>
   <link rel="stylesheet" href="../css/global.css" />
+  <script>
+    // Redirect to sign-in page if not signed in
+    if (!localStorage.getItem('cfl_user') && !sessionStorage.getItem('cfl_user')) {
+      window.location.replace('signin.html');
+    }
+  </script>
 </head>
 <body>
   <header class="navbar">
@@ -20,31 +26,42 @@
       <a href="account.html" class="active">Account</a>
     </nav>
 
-    <span id="db-status" class="status-pill">Checking DB...</span>
+    <div style="display: flex; align-items: center; gap: 10px;">
+      <span id="user-badge" class="status-pill connected"></span>
+      <span id="db-status" class="status-pill">Checking DB...</span>
+      <button id="signout-btn" class="btn" style="padding: 6px 12px; font-size: 13px;">Sign Out</button>
+    </div>
   </header>
 
   <main class="page">
-    <h1>Student Account</h1>
-    <p>Check your dining balance and recent orders.</p>
+    <h1 id="account-heading">Account</h1>
+    <p>View your profile details, dining balance, and recent activity.</p>
 
     <div class="card-grid">
       <div class="card">
         <h3>Profile</h3>
-        <p><strong>Name:</strong> Maya Chen</p>
-        <p><strong>Student ID:</strong> #842901</p>
+        <p><strong>Name:</strong> <span id="profile-name">Loading...</span></p>
+        <p><strong>Email:</strong> <span id="profile-email">Loading...</span></p>
+        <p><strong>Role:</strong> <span id="profile-role">Loading...</span></p>
+        <p><strong>Account ID:</strong> #<span id="profile-id">--------</span></p>
       </div>
-      <div class="card">
+
+      <div class="card" id="balance-card">
         <h3>Dining Balance</h3>
-        <p class="balance">$142.50</p>
-        <button class="btn">Add Funds</button>
+        <p class="balance" id="balance-amount">$0.00</p>
+        <button id="add-funds-btn" class="btn">Add $25.00 Funds</button>
       </div>
+
       <div class="card">
-        <h3>Dietary Preferences</h3>
-        <p>Vegetarian · Nut Allergy</p>
+        <h3>Recent Transactions</h3>
+        <div id="tx-list">
+          <p style="font-size: 14px;">Loading activity...</p>
+        </div>
       </div>
     </div>
   </main>
 
   <script src="../js/shared.js"></script>
+  <script src="../js/account.js"></script>
 </body>
 </html>
