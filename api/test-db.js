@@ -1,5 +1,6 @@
 import { neon } from '@neondatabase/serverless';
 
+// Reports whether the Neon PostgreSQL configuration is reachable for shared page status indicators.
 export default async function handler(req, res) {
   try {
     if (!process.env.DATABASE_URL) {

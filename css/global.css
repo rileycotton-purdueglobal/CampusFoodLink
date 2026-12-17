@@ -1,4 +1,5 @@
 * {
+  /* A single global reset makes layout behavior consistent across CampusFoodLink pages. */
   box-sizing: border-box;
   margin: 0;
   padding: 0;
@@ -6,6 +7,7 @@
 }
 
 body {
+  /* Neutral page surfaces keep Purdue-style green navigation and cards visually prominent. */
   background-color: #f5f6f7;
   color: #1a1a1a;
 }
@@ -115,7 +117,7 @@ input {
   background-color: #1e5934;
 }
 
-/* Card Grid */
+/* Responsive card grid presents account and campus-dining summaries consistently across pages. */
 .card-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));

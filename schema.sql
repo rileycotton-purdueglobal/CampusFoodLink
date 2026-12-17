@@ -1,6 +1,7 @@
 -- Enable pgcrypto so gen_random_uuid() works
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 
+-- 0. Architecture: UUID keys let browser, API, map, search, and PostgreSQL records share stable identities.
 -- 1. Campus
 CREATE TABLE IF NOT EXISTS Campus (
     ID UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -14,7 +15,7 @@ CREATE TABLE IF NOT EXISTS Campus (
     LastUpdated TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- 2. Booths
+-- 2. Booths: a booth belongs to one campus and supplies physical map placement for dining locations.
 CREATE TABLE IF NOT EXISTS Booths (
     ID UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     CampusID UUID NOT NULL REFERENCES Campus(ID) ON DELETE CASCADE,
@@ -27,13 +28,13 @@ CREATE TABLE IF NOT EXISTS Booths (
     Active BOOLEAN NOT NULL DEFAULT TRUE
 );
 
--- 3. Roles
+-- 3. Roles: role lookup rows separate student, vendor, and administrator access in a normalized way.
 CREATE TABLE IF NOT EXISTS Roles (
     ID UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     RoleType VARCHAR(30) NOT NULL UNIQUE
 );
 
--- 4. Vendors
+-- 4. Vendors: vendors belong to a campus and optionally occupy one unique booth; UUIDs connect map and menu data.
 CREATE TABLE IF NOT EXISTS Vendors (
     ID UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     CampusID UUID NOT NULL REFERENCES Campus(ID) ON DELETE CASCADE,
@@ -48,7 +49,7 @@ CREATE TABLE IF NOT EXISTS Vendors (
     LastUpdated TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- 5. Users
+-- 5. Users: users belong to a campus and may optionally belong to a vendor, with role membership stored separately.
 CREATE TABLE IF NOT EXISTS Users (
     ID UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     PrimaryEmailAddress VARCHAR(100) NOT NULL UNIQUE,
@@ -65,14 +66,14 @@ CREATE TABLE IF NOT EXISTS Users (
     LastUpdated TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- 6. UserRoles
+-- 6. UserRoles: this join table assigns one or more normalized roles to a user UUID.
 CREATE TABLE IF NOT EXISTS UserRoles (
     UserID UUID NOT NULL REFERENCES Users(ID) ON DELETE CASCADE,
     RoleID UUID NOT NULL REFERENCES Roles(ID) ON DELETE CASCADE,
     PRIMARY KEY (UserID, RoleID)
 );
 
--- 7. MealBalances
+-- 7. MealBalances: one record follows one student UUID and supports account deposits and transactions.
 CREATE TABLE IF NOT EXISTS MealBalances (
     ID UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     StudentID UUID NOT NULL UNIQUE REFERENCES Users(ID) ON DELETE CASCADE,
@@ -80,19 +81,19 @@ CREATE TABLE IF NOT EXISTS MealBalances (
     LastUpdated TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- 8. MenuCategories
+-- 8. MenuCategories: reusable high-level vendor classifications.
 CREATE TABLE IF NOT EXISTS MenuCategories (
     ID UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     CategoryName VARCHAR(100) NOT NULL UNIQUE
 );
 
--- 9. MenuCuisineType
+-- 9. MenuCuisineType: normalized food-style metadata for future filtering.
 CREATE TABLE IF NOT EXISTS MenuCuisineType (
     ID UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     CuisineType VARCHAR(100) NOT NULL UNIQUE
 );
 
--- 10. VendorMenuCategories
+-- 10. VendorMenuCategories: links vendors to food and cuisine categories for flexible search classification.
 CREATE TABLE IF NOT EXISTS VendorMenuCategories (
     VendorID UUID NOT NULL REFERENCES Vendors(ID) ON DELETE CASCADE,
     FoodCategoryID UUID NOT NULL REFERENCES MenuCategories(ID) ON DELETE CASCADE,
@@ -100,7 +101,7 @@ CREATE TABLE IF NOT EXISTS VendorMenuCategories (
     PRIMARY KEY (VendorID, FoodCategoryID, CuisineCategoryID)
 );
 
--- 11. MenuItems
+-- 11. MenuItems: items reference both a vendor and category, preventing orphaned campus menu records.
 CREATE TABLE IF NOT EXISTS MenuItems (
     ID UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     VendorID UUID NOT NULL REFERENCES Vendors(ID) ON DELETE CASCADE,
@@ -110,7 +111,7 @@ CREATE TABLE IF NOT EXISTS MenuItems (
     IsAvailable BOOLEAN NOT NULL DEFAULT TRUE
 );
 
--- 12. Orders
+-- 12. Orders: records a student-to-vendor purchase while preserving an auditable status and total.
 CREATE TABLE IF NOT EXISTS Orders (
     ID UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     UserID UUID NOT NULL REFERENCES Users(ID) ON DELETE RESTRICT,
@@ -121,7 +122,7 @@ CREATE TABLE IF NOT EXISTS Orders (
     LastUpdated TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- 13. OrderItems
+-- 13. OrderItems: lines snapshot menu-item quantity and unit price while referencing the canonical menu record.
 CREATE TABLE IF NOT EXISTS OrderItems (
     ID UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     OrderID UUID NOT NULL REFERENCES Orders(ID) ON DELETE CASCADE,
@@ -130,7 +131,7 @@ CREATE TABLE IF NOT EXISTS OrderItems (
     UnitPrice NUMERIC(10, 2) NOT NULL
 );
 
--- 14. OrderStatusHistory
+-- 14. OrderStatusHistory: provides an append-only audit trail for order lifecycle changes.
 CREATE TABLE IF NOT EXISTS OrderStatusHistory (
     ID UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     OrderID UUID NOT NULL REFERENCES Orders(ID) ON DELETE CASCADE,
@@ -139,7 +140,7 @@ CREATE TABLE IF NOT EXISTS OrderStatusHistory (
     Timestamp TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- 15. TransactionHistory
+-- 15. TransactionHistory: links optional orders to students for balance and account activity reporting.
 CREATE TABLE IF NOT EXISTS TransactionHistory (
     ID UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     OrderID UUID REFERENCES Orders(ID) ON DELETE SET NULL,
@@ -149,7 +150,7 @@ CREATE TABLE IF NOT EXISTS TransactionHistory (
     Timestamp TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- 16. Seed Roles
+-- 16. Seed Roles: fixed role names used by signup and login access-code validation.
 INSERT INTO Roles (
     ID,
     RoleType
@@ -160,7 +161,7 @@ VALUES
     ('00000000-0000-0000-0000-000000000022', 'Administrator')
 ON CONFLICT (RoleType) DO NOTHING;
 
--- 17. Seed Campus
+-- 17. Seed Campus: Purdue West Lafayette campus shares one default campus UUID across account and dining records.
 INSERT INTO Campus (
     ID,
     Name,
@@ -174,7 +175,7 @@ VALUES
     ('10000000-0000-0000-0000-000000000001', 'Purdue University - West Lafayette', '765-494-4600', 'dining@purdue.edu', TRUE, '06:30:00', '22:00:00')
 ON CONFLICT (ID) DO NOTHING;
 
--- 18. Seed Booths
+-- 18. Seed Booths: physical booth IDs and campus-map coordinates for the Purdue dining locations.
 INSERT INTO Booths (
     ID,
     CampusID,
@@ -215,7 +216,7 @@ VALUES
     ('20000000-0000-0000-0000-000000000019', '10000000-0000-0000-0000-000000000001', 'ELEC-01', 665, 270, 35, 35, 'Electrical Engineering Bldg - Eta Kappa Nu Lounge (465 Northwestern Ave)', TRUE)
 ON CONFLICT (ID) DO NOTHING;
 
--- 19. Seed Vendors
+-- 19. Seed Vendors: links each vendor to a campus booth UUID for consistent map-to-database identity.
 INSERT INTO Vendors (
     ID,
     CampusID,
@@ -250,7 +251,7 @@ VALUES
     ('30000000-0000-0000-0000-000000000019', '10000000-0000-0000-0000-000000000001', 'Eta Kappa Nu Lounge', '20000000-0000-0000-0000-000000000019', '765-494-3539', 'hkn@purdue.edu', '08:30:00', '17:00:00', 2, TRUE)
 ON CONFLICT (ID) DO NOTHING;
 
--- 20. Seed MenuCategories
+-- 20. Seed MenuCategories: high-level dining categories used across fallback and PostgreSQL models.
 INSERT INTO MenuCategories (
     ID,
     CategoryName
@@ -263,7 +264,7 @@ VALUES
     ('40000000-0000-0000-0000-000000000005', 'Bistro & Quick-Service Retail')
 ON CONFLICT (CategoryName) DO NOTHING;
 
--- 21. Seed MenuCuisineType
+-- 21. Seed MenuCuisineType: reusable cuisine metadata for future vendor and menu filters.
 INSERT INTO MenuCuisineType (
     ID,
     CuisineType
@@ -276,7 +277,7 @@ VALUES
     ('50000000-0000-0000-0000-000000000005', 'Vegetarian & Allergen-Safe')
 ON CONFLICT (CuisineType) DO NOTHING;
 
--- 22. Seed VendorMenuCategories
+-- 22. Seed VendorMenuCategories: maps vendor UUIDs to category and cuisine UUIDs for normalized filtering.
 INSERT INTO VendorMenuCategories (
     VendorID,
     FoodCategoryID,
@@ -303,7 +304,7 @@ VALUES
 ('30000000-0000-0000-0000-000000000018', '40000000-0000-0000-0000-000000000003', '50000000-0000-0000-0000-000000000004'),
 ('30000000-0000-0000-0000-000000000019', '40000000-0000-0000-0000-000000000003', '50000000-0000-0000-0000-000000000004')
 ON CONFLICT (VendorID, FoodCategoryID, CuisineCategoryID) DO NOTHING;
--- 23. Seed MenuItems
+-- 23. Seed MenuItems: five menu items per campus vendor link to Vendor, category, and UUID records.
 INSERT INTO MenuItems (
     ID,
     VendorID,

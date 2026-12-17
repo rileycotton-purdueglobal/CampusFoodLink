@@ -1,6 +1,7 @@
 const rawUser = localStorage.getItem('cfl_user') || sessionStorage.getItem('cfl_user');
 const sessionUser = rawUser ? JSON.parse(rawUser) : null;
 
+// Loads the signed-in profile, student balance, and recent transaction history from the account API.
 async function loadAccountPage() {
   if (!sessionUser) return;
 
@@ -50,6 +51,7 @@ async function loadAccountPage() {
 
 const addFundsBtn = document.getElementById('add-funds-btn');
 if (addFundsBtn && sessionUser) {
+  // Adds a fixed $25 deposit and refreshes the balance and transaction activity.
   addFundsBtn.addEventListener('click', async () => {
     addFundsBtn.disabled = true;
     addFundsBtn.textContent = 'Adding...';

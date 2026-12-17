@@ -6,6 +6,7 @@
   <title>Search Purdue Menus | FOOD+</title>
   <link rel="stylesheet" href="../css/global.css" />
   <style>
+    /* Search and cart styles create a responsive menu grid with a sticky campus-order panel. */
     .search-controls {
       display: flex;
       flex-wrap: wrap;
@@ -200,6 +201,7 @@
 
   <script src="../js/shared.js"></script>
   <script>
+    // PURDUE_MENUS supplies an immediately searchable catalog for the 19 campus dining vendors.
     const PURDUE_MENUS = [
       { id: '30000000-0000-0000-0000-000000000001', booth: 'FORD-01', name: 'Ford Brick Oven Pizza', category: 'Dining Court', location: 'Ford Dining Court (1122 W Stadium Ave)', wait: 8, items: [
         { name: 'Brick Oven Margherita Pizza (Vegetarian)', price: 11.50 },
@@ -347,13 +349,14 @@
       vendorSelect.appendChild(opt);
     });
 
-    // Auto-select vendor if navigated from map.html (?vendor=...)
+    // Reads ?vendor=... from map.html so the menu page opens on the vendor selected by the map.
     const params = new URLSearchParams(window.location.search);
     const preselectedVendor = params.get('vendor');
     if (preselectedVendor && PURDUE_MENUS.some(v => v.name === preselectedVendor)) {
       vendorSelect.value = preselectedVendor;
     }
 
+    // Filters by vendor, category, vegetarian/vegan labels, and text, then rebuilds menu cards.
     function renderMenuResults() {
       const query = document.getElementById('search-input').value.trim().toLowerCase();
       const selectedVendor = vendorSelect.value;
@@ -394,10 +397,12 @@
             <button class="add-btn" type="button">+ Add to Order</button>
           </div>
         `;
+        // Each Add button carries its rendered menu entry into the in-memory campus cart.
         card.querySelector('.add-btn').addEventListener('click', () => addToCart(entry));
         grid.appendChild(card);
       });
     }
+    // Adds one menu item to the in-memory cart or increments an existing vendor-specific line.
      function addToCart(entry) {
       const existing = cart.find(c => c.name === entry.name && c.vendorName === entry.vendor.name);
       if (existing) {
@@ -408,6 +413,7 @@
       renderCart();
     }
 
+    // Rebuilds the order summary and totals so cart changes remain transparent to the student.
     function renderCart() {
       const list = document.getElementById('cart-items-list');
       const totalEl = document.getElementById('cart-total');
@@ -425,6 +431,7 @@
         li.innerHTML = `<span>${item.qty}x ${item.name} <small style="color:#64748b;">(${item.vendorName})</small></span> <strong>$${(item.price * item.qty).toFixed(2)}</strong>`;
         li.style.cursor = 'pointer';
         li.title = 'Click to remove 1';
+        // Clicking a cart row removes one unit or deletes the final unit of that item.
         li.addEventListener('click', () => {
           if (item.qty > 1) item.qty -= 1;
           else cart.splice(idx, 1);
@@ -435,6 +442,7 @@
       totalEl.textContent = `$${total.toFixed(2)}`;
     }
 
+    // Validates the in-memory cart, confirms a campus-pickup order, and clears the order.
     document.getElementById('place-order-btn').addEventListener('click', () => {
       const feedback = document.getElementById('order-feedback');
       if (cart.length === 0) {
@@ -449,9 +457,11 @@
       renderCart();
     });
 
+    // Live text input and vendor selection both rerun the shared menu filter pipeline.
     document.getElementById('search-input').addEventListener('input', renderMenuResults);
     vendorSelect.addEventListener('change', renderMenuResults);
 
+    // Delegates category-pill clicks to update active state and rerender menu results.
     document.getElementById('category-pills').addEventListener('click', (e) => {
       if (!e.target.classList.contains('pill-btn')) return;
       document.querySelectorAll('.pill-btn').forEach(btn => btn.classList.remove('active'));

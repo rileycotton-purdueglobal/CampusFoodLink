@@ -6,7 +6,7 @@
   <title>FOOD+ | CampusFoodLink</title>
   <link rel="stylesheet" href="css/global.css" />
   <script>
-    // Redirect to sign-in page if there is no remembered session
+    // Redirects unauthenticated campus users to the shared sign-in page while preserving index navigation.
     const savedUser = localStorage.getItem('cfl_user') || sessionStorage.getItem('cfl_user');
     if (!savedUser) {
       window.location.replace('html/signin.html');

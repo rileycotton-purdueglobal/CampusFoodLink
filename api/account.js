@@ -1,6 +1,8 @@
 import { neon } from '@neondatabase/serverless';
 
+// Handles student account reads and dining-balance deposits for the shared account page.
 export default async function handler(req, res) {
+  // Neon serverless SQL keeps PostgreSQL access lightweight in a Vercel-style API handler.
   const sql = neon(process.env.DATABASE_URL);
 
   try {

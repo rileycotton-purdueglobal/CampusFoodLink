@@ -1,6 +1,7 @@
 import { neon } from '@neondatabase/serverless';
 import crypto from 'crypto';
 
+// Verifies an entered password against the salted scrypt hash stored for a user.
 function verifyPassword(password, storedValue) {
   if (!storedValue || !storedValue.includes(':')) return false;
   const [salt, originalHash] = storedValue.split(':');
@@ -10,6 +11,7 @@ function verifyPassword(password, storedValue) {
   return crypto.timingSafeEqual(hashBuffer, originalBuffer);
 }
 
+// Authenticates an active role-specific account and returns only safe profile fields.
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ ok: false, error: 'Method not allowed' });

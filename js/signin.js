@@ -27,6 +27,7 @@ const codePlaceholders = {
   Administrator: 'e.g. ADMIN2026'
 };
 
+// Keeps sign-in versus signup fields and role-specific placeholders synchronized.
 function updateFormUI() {
   const isSignup = currentMode === 'signup';
   signupFields.hidden = !isSignup;
@@ -43,6 +44,7 @@ function updateFormUI() {
 }
 
 modeButtons.forEach((btn) => {
+  // Switches the authentication mode and refreshes the form for that mode.
   btn.addEventListener('click', () => {
     modeButtons.forEach((b) => b.classList.remove('active'));
     btn.classList.add('active');
@@ -52,6 +54,7 @@ modeButtons.forEach((btn) => {
 });
 
 roleButtons.forEach((btn) => {
+  // Switches the account role and applies its matching access-code placeholder.
   btn.addEventListener('click', () => {
     roleButtons.forEach((b) => b.classList.remove('active'));
     btn.classList.add('active');
@@ -60,6 +63,7 @@ roleButtons.forEach((btn) => {
   });
 });
 
+// Submits signup or login data and persists the returned user in local or session storage.
 document.getElementById('auth-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   errorBox.style.display = 'none';

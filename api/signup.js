@@ -7,12 +7,14 @@ const ACCESS_CODES = {
   Administrator: ['ADMIN2026', 'STAFF2026']
 };
 
+// Creates a unique random salt and scrypt hash so passwords are not stored in plain text.
 function hashPassword(password) {
   const salt = crypto.randomBytes(16).toString('hex');
   const hash = crypto.scryptSync(password, salt, 64).toString('hex');
   return `${salt}:${hash}`;
 }
 
+// Validates role access, creates a UUID-linked user record, assigns a role, and seeds student balances.
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ ok: false, error: 'Method not allowed' });

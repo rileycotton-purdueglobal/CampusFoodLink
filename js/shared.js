@@ -1,4 +1,4 @@
-// 1. Show signed-in user and handle Sign Out
+// Shows the signed-in identity across pages and clears browser session storage on sign-out.
 function initAuth() {
   const raw = localStorage.getItem('cfl_user') || sessionStorage.getItem('cfl_user');
   const userBadge = document.getElementById('user-badge');
@@ -19,7 +19,7 @@ function initAuth() {
   }
 }
 
-// 2. Check if the Neon database is connected on every page
+// Checks Neon connectivity on each page without changing the existing visual fallback.
 async function checkDatabase() {
   const statusEl = document.getElementById('db-status');
   if (!statusEl) return;

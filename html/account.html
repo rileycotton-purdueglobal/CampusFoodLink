@@ -6,7 +6,7 @@
   <title>Account | FOOD+</title>
   <link rel="stylesheet" href="../css/global.css" />
   <script>
-    // Redirect to sign-in page if not signed in
+    // Keeps account data private to browser sessions that contain a saved cfl_user record.
     if (!localStorage.getItem('cfl_user') && !sessionStorage.getItem('cfl_user')) {
       window.location.replace('signin.html');
     }
