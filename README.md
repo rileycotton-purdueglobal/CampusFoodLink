@@ -11,7 +11,7 @@ Standardize account features for login and logout on all pages within the header
 
 Expand and finalize the account page to include all necessary information
 
-##Maybe:
+#Maybe:
 
 Change how the search function operates to be closer to the previous figma screen.
 
