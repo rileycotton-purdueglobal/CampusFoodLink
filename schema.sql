@@ -148,3 +148,37 @@ CREATE TABLE IF NOT EXISTS TransactionHistory (
     TransactionType VARCHAR(30) NOT NULL,
     Timestamp TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+-- 16. Seed Roles
+INSERT INTO Roles (
+    ID,
+    RoleType
+)
+VALUES
+    ('00000000-0000-0000-0000-000000000003', 'Student'),
+    ('00000000-0000-0000-0000-000000000021', 'Vendor'),
+    ('00000000-0000-0000-0000-000000000022', 'Administrator')
+ON CONFLICT (RoleType) DO NOTHING;
+
+-- 17. Seed Default Campus
+INSERT INTO Campus (
+    ID,
+    Name,
+    MainPhone,
+    PrimaryEmail,
+    Active,
+    CafeteriaHourStart,
+    CafeteriaHourEnd,
+    MapImageURL
+)
+VALUES (
+    '00000000-0000-0000-0000-000000000001',
+    'Campus University',
+    '512-444-5555',
+    'student@campus.edu',
+    TRUE,
+    '07:00',
+    '19:00',
+    '/maps/campus.svg'
+)
+ON CONFLICT (ID) DO NOTHING;
