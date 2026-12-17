@@ -1,10 +1,17 @@
 import { neon } from '@neondatabase/serverless';
+import crypto from 'crypto';
 
 const ACCESS_CODES = {
   Student: ['STUDENT2026', 'CAMPUS101'],
   Vendor: ['VENDOR2026', 'BOOTH2026'],
   Administrator: ['ADMIN2026', 'STAFF2026']
 };
+
+function hashPassword(password) {
+  const salt = crypto.randomBytes(16).toString('hex');
+  const hash = crypto.scryptSync(password, salt, 64).toString('hex');
+  return `${salt}:${hash}`;
+}
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -37,6 +44,8 @@ export default async function handler(req, res) {
       return res.status(500).json({ ok: false, error: 'Default campus or role missing in database.' });
     }
 
+    const secureHash = hashPassword(password);
+
     const insertedUsers = await sql`
       INSERT INTO users (primaryemailaddress, studentemailaddress, campusid, firstname, lastname, passwordhash)
       VALUES (
@@ -45,7 +54,7 @@ export default async function handler(req, res) {
         ${campuses[0].id},
         ${firstName.trim()},
         ${lastName.trim()},
-        ${password}
+        ${secureHash}
       )
       RETURNING id, firstname, lastname, primaryemailaddress
     `;
