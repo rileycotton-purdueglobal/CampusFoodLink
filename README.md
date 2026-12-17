@@ -1,3 +1,13 @@
+# To Do's
+Integrate dark mode and system recognizing css
+Finalize cart actions for search as well as balance updates that send user to order status
+Create Pages for Vendors and Administrators
+Once balance and order status is created, create overview page for indes.html
+Standardize account features for login and logout on all pages within the header
+Expand and finalize the account page to include all necessary information
+
+Maybe:
+Change how the search function operates to be closer to the previous figma screen.
 # CampusFoodLink
 
 Welcome to the CampusFoodLink repository! Think of this GitHub repository as a shared project folder with automatic version history. Everything we put in here automatically builds and updates our live website.
