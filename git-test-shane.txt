@@ -1,3 +1,0 @@
-Git integration test
-Author: Shane
-Purpose: Verify branch, commit, push, and pull request workflow.
