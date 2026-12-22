@@ -13,8 +13,21 @@ jobs:
     runs-on: ubuntu-latest
     if: github.event.pull_request.draft == false
     steps:
-      - name: Enable auto-merge on PR
+      - name: Checkout main as repo owner
+        uses: actions/checkout@v5
+        with:
+          ref: main
+          token: ${{ secrets.AUTO_MERGE_PAT }}
+          fetch-depth: 0
+
+      - name: Squash-merge PR under Vercel owner author
         env:
-          GH_TOKEN: ${{ secrets.AUTO_MERGE_PAT }}
-          PR_URL: ${{ github.event.pull_request.html_url }}
-        run: gh pr merge "$PR_URL" --squash
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          git config user.name "rileycotton-purdueglobal"
+          git config user.email "rileycotton@student.purdueglobal.edu"
+          git fetch origin pull/$PR_NUMBER/head:pr-$PR_NUMBER
+          git merge --squash pr-$PR_NUMBER
+          git commit -m "$PR_TITLE (#$PR_NUMBER)"
+          git push origin main
