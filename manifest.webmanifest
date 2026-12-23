@@ -1,0 +1,32 @@
+{
+  "id": "/",
+  "name": "CampusFoodLink+",
+  "short_name": "CampusFood+",
+  "description": "Discover and order food on campus, even when you're on a tight schedule.",
+  "background_color": "#ffffff",
+  "theme_color": "#16a34a",
+  "dir": "ltr",
+  "lang": "en",
+  "display": "standalone",
+  "orientation": "any",
+  "scope": "/",
+  "start_url": "/",
+  "categories": [
+    "food"
+  ],
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "/assets/android/launchericon-192-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/android/launchericon-512-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
