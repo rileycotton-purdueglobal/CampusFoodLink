@@ -31,3 +31,5 @@ jobs:
           git merge --squash pr-$PR_NUMBER
           git commit -m "$PR_TITLE (#$PR_NUMBER)"
           git push origin main
+          gh pr close "$PR_NUMBER" --comment "Squashed into main and triggered Vercel deployment (#$PR_NUMBER)."
+          git push origin --delete "$HEAD_REF" || true
