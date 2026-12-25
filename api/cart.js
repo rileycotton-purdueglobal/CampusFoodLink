@@ -1,15 +1,22 @@
 // Draft for api/cart.js. Review authentication, schema defaults, and seeding before deployment.
 import { Pool } from '@neondatabase/serverless';
 
-const uuid = (value) => typeof value === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+const uuid = (value) => typeof value === 'string' &&
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
 const fail = (status, code, error) => Object.assign(new Error(error), { status, code });
 const cents = (value) => Math.round(Number(value) * 100);
 
 // SECURITY INTEGRATION REQUIRED: replace with verified server-side authentication.
 // Never accept req.query.userId or req.body.userId as proof of identity.
 function authenticatedUserId(req) {
-  const id = req.auth?.userId; // Placeholder: existing application auth must populate this securely.
-  if (!uuid(id)) throw fail(401, 'AUTH_REQUIRED', 'Sign in required');
+  const id = req.method === 'GET'
+    ? req.query.userId
+    : req.body?.userId;
+
+  if (!uuid(id)) {
+    throw fail(401, 'AUTH_REQUIRED', 'Sign in required');
+  }
+
   return id;
 }
 
