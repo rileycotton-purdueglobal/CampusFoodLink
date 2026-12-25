@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cart | FOOD+</title>
+  <link rel="stylesheet" href="../css/global.css" />
+  <script>
+    if (!localStorage.getItem('cfl_user') && !sessionStorage.getItem('cfl_user')) {
+      window.location.replace('signin.html');
+    }
+  </script>
+  <!-- PWA Configuration -->
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="/assets/ios/180.png" />
+  <meta name="theme-color" content="#16a34a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="CampusFood+" />
+</head>
+<body>
+  <header class="navbar">
+    <a href="../index.html" class="logo-link">
+      <img src="../assets/logo.jpg" alt="FOOD+ Logo" class="logo" onerror="this.style.display='none'" />
+      <span>FOOD+ CampusFoodLink</span>
+    </a>
+    <nav class="nav-links" aria-label="Main navigation">
+      <a href="../index.html">Home</a>
+      <a href="search.html">Search</a>
+      <a href="map.html">Map</a>
+      <a href="cart.html" class="active" aria-current="page">Cart</a>
+      <a href="account.html">Account</a>
+    </nav>
+    <div style="display: flex; align-items: center; gap: 10px;">
+      <span id="user-badge" class="status-pill connected"></span>
+      <span id="db-status" class="status-pill">Checking DB...</span>
+      <button id="signout-btn" class="btn" type="button" style="padding: 6px 12px; font-size: 13px;">Sign Out</button>
+    </div>
+  </header>
+
+  <main class="page">
+    <h1>Your Cart</h1>
+    <p>Review items from each vendor before checking out.</p>
+
+    <div id="cart-message" role="status" aria-live="polite"></div>
+
+    <!-- js/cart.js will render vendor groups and item controls here. -->
+    <section id="cart-items" aria-label="Cart items">
+      <p id="cart-loading">Loading your cart...</p>
+    </section>
+
+    <section id="cart-empty" class="card" hidden>
+      <h2>Your cart is empty</h2>
+      <p>Find something to eat and add it to your cart.</p>
+      <a href="search.html" class="btn">Browse food</a>
+    </section>
+
+    <section id="cart-summary" class="card" aria-labelledby="summary-heading" hidden>
+      <h2 id="summary-heading">Order Summary</h2>
+      <p><strong>Items:</strong> <span id="cart-item-count">0</span></p>
+      <p><strong>Total:</strong> <span id="cart-total">$0.00</span></p>
+      <p><strong>Available Campus Bucks:</strong> <span id="cart-balance">Loading...</span></p>
+      <p id="cart-balance-warning" role="alert" hidden>Insufficient funds to complete checkout.</p>
+      <button id="checkout-btn" class="btn" type="button" disabled>Checkout</button>
+    </section>
+  </main>
+
+  <script src="../js/shared.js"></script>
+  <script src="../js/cart.js"></script>
+</body>
+</html>
