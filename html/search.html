@@ -6,145 +6,31 @@
   <title>Search Purdue Menus | FOOD+</title>
   <link rel="stylesheet" href="../css/global.css" />
   <style>
-    /* Search and cart styles create a responsive menu grid with a sticky campus-order panel. */
-    .search-controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-      margin: 1rem 0;
-      align-items: center;
-    }
-    .search-input {
-      flex: 1;
-      min-width: 240px;
-      padding: 0.6rem 0.9rem;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      font-size: 0.95rem;
-    }
-    .search-select {
-      padding: 0.6rem 0.9rem;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      background: #fff;
-      font-size: 0.95rem;
-      font-weight: 600;
-    }
-    .filter-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-      margin-bottom: 1.25rem;
-    }
-    .pill-btn {
-      padding: 0.4rem 0.85rem;
-      border-radius: 999px;
-      border: 1px solid #cbd5e1;
-      background: #fff;
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 0.85rem;
-    }
-    .pill-btn.active {
-      background: #cfb991;
-      color: #000;
-      border-color: #000;
-    }
-    .search-workspace {
-      display: grid;
-      grid-template-columns: 2fr 1fr;
-      gap: 1.5rem;
-      align-items: start;
-    }
-    @media (max-width: 900px) {
-      .search-workspace { grid-template-columns: 1fr; }
-    }
-    .menu-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 1rem;
-    }
-    .item-card {
-      background: #fff;
-      border: 1px solid #cbd5e1;
-      border-radius: 12px;
-      padding: 1rem;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
-    }
-    .badge {
-      display: inline-block;
-      padding: 0.2rem 0.6rem;
-      border-radius: 999px;
-      font-size: 0.75rem;
-      font-weight: 700;
-      background: #e2e8f0;
-      color: #0f172a;
-      margin-bottom: 0.4rem;
-    }
-    .item-footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 0.85rem;
-      padding-top: 0.65rem;
-      border-top: 1px solid #f1f5f9;
-    }
-    .add-btn {
-      padding: 0.4rem 0.85rem;
-      border-radius: 8px;
-      border: none;
-      background: #1e293b;
-      color: #fff;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .add-btn:hover { background: #0f172a; }
-    .cart-panel {
-      background: #fff;
-      border: 1px solid #cbd5e1;
-      border-radius: 12px;
-      padding: 1.25rem;
-      position: sticky;
-      top: 1rem;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-    }
-    .cart-list {
-      list-style: none;
-      padding: 0;
-      margin: 0.75rem 0;
-      border-top: 1px solid #e2e8f0;
-    }
-    .cart-list li {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 0.5rem 0;
-      border-bottom: 1px solid #f1f5f9;
-      font-size: 0.9rem;
-    }
-    .checkout-btn {
-      width: 100%;
-      padding: 0.7rem;
-      border-radius: 8px;
-      border: none;
-      background: #cfb991;
-      color: #000;
-      font-weight: 800;
-      font-size: 0.95rem;
-      cursor: pointer;
-      margin-top: 0.75rem;
-    }
+    .search-controls { display:flex; flex-wrap:wrap; gap:.75rem; margin:1rem 0; align-items:center; }
+    .search-input { flex:1; min-width:220px; padding:.6rem .9rem; border:1px solid #cbd5e1; border-radius:8px; font-size:.95rem; }
+    .search-select { padding:.6rem .9rem; border:1px solid #cbd5e1; border-radius:8px; background:#fff; font-weight:600; }
+    .filter-pills { display:flex; flex-wrap:wrap; gap:.5rem; margin-bottom:1.25rem; }
+    .pill-btn { padding:.4rem .85rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; cursor:pointer; font-weight:600; }
+    .pill-btn.active { background:#cfb991; color:#000; border-color:#000; }
+    .search-workspace { display:grid; grid-template-columns:minmax(0,2fr) minmax(250px,1fr); gap:1.5rem; align-items:start; }
+    .menu-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:1rem; }
+    .item-card, .cart-panel { background:#fff; border:1px solid #cbd5e1; border-radius:12px; padding:1rem; }
+    .item-card { display:flex; flex-direction:column; justify-content:space-between; }
+    .badge { display:inline-block; padding:.2rem .6rem; border-radius:999px; background:#e2e8f0; color:#0f172a; font-size:.75rem; font-weight:700; }
+    .item-footer { display:flex; justify-content:space-between; align-items:center; gap:.75rem; margin-top:.85rem; padding-top:.65rem; border-top:1px solid #f1f5f9; }
+    .add-btn { padding:.5rem .8rem; border:0; border-radius:8px; background:#1e293b; color:white; cursor:pointer; font-weight:600; }
+    .add-btn:disabled { opacity:.55; cursor:wait; }
+    .cart-panel { position:sticky; top:1rem; }
+    .cart-panel .btn { display:inline-block; margin-top:.7rem; }
+    #order-feedback { min-height:1.5em; font-size:.9rem; }
+    @media(max-width:900px) { .search-workspace { grid-template-columns:1fr; } .cart-panel { position:static; } }
   </style>
-  <!-- PWA Configuration -->
-<link rel="manifest" href="/manifest.webmanifest">
-<link rel="apple-touch-icon" href="/assets/ios/180.png">
-<meta name="theme-color" content="#16a34a">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="CampusFood+">
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="/assets/ios/180.png" />
+  <meta name="theme-color" content="#16a34a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="CampusFood+" />
 </head>
 <body>
   <header class="navbar">
@@ -152,203 +38,164 @@
       <img src="../assets/logo.jpg" alt="FOOD+ Logo" class="logo" onerror="this.style.display='none'" />
       <span>FOOD+ CampusFoodLink</span>
     </a>
-
     <nav class="nav-links">
       <a href="../index.html">Home</a>
-      <a href="search.html" class="active">Search</a>
+      <a href="search.html" class="active" aria-current="page">Search</a>
       <a href="map.html">Map</a>
+      <a href="cart.html">Cart</a>
       <a href="account.html">Account</a>
     </nav>
-
     <span id="db-status" class="status-pill">Checking DB...</span>
   </header>
-
   <main class="page">
     <h1>Search Purdue Dining Menus</h1>
-    <p>Browse all 95 items across Purdue dining courts, PMU food hall vendors, bistros, and campus coffee shops.</p>
-
+    <p>Browse dining courts, food hall vendors, bistros, and campus coffee shops.</p>
     <div class="search-controls">
-      <input type="text" id="search-input" class="search-input" placeholder="Search dishes, drinks, coffee, pizza, vegan..." />
-      <select id="vendor-select" class="search-select">
-        <option value="ALL">All 19 Purdue Vendors</option>
+      <input type="search" id="search-input" class="search-input" placeholder="Search dishes, drinks, coffee, pizza, vegan..." aria-label="Search menu" />
+      <select id="vendor-select" class="search-select" aria-label="Filter by vendor">
+        <option value="ALL">All Purdue Vendors</option>
       </select>
     </div>
-
     <div class="filter-pills" id="category-pills">
-      <button class="pill-btn active" data-filter="ALL">All Categories</button>
-      <button class="pill-btn" data-filter="Dining Court">Dining Courts</button>
-      <button class="pill-btn" data-filter="Food Hall Vendor">PMU Food Hall</button>
-      <button class="pill-btn" data-filter="Bistro & Quick-Service Retail">Bistros & Retail</button>
-      <button class="pill-btn" data-filter="Allergen-Friendly / Nut-Free">Nut-Free / Allergen-Safe</button>
-      <button class="pill-btn" data-filter="Coffee & Campus Lounge">Coffee & Lounges</button>
-      <button class="pill-btn" data-filter="VEGETARIAN">Vegetarian / Vegan</button>
+      <button type="button" class="pill-btn active" data-filter="ALL">All Categories</button>
+      <button type="button" class="pill-btn" data-filter="Dining Court">Dining Courts</button>
+      <button type="button" class="pill-btn" data-filter="Food Hall Vendor">PMU Food Hall</button>
+      <button type="button" class="pill-btn" data-filter="Bistro & Quick-Service Retail">Bistros &amp; Retail</button>
+      <button type="button" class="pill-btn" data-filter="Allergen-Friendly / Nut-Free">Nut-Free / Allergen-Safe</button>
+      <button type="button" class="pill-btn" data-filter="Coffee & Campus Lounge">Coffee &amp; Lounges</button>
+      <button type="button" class="pill-btn" data-filter="VEGETARIAN">Vegetarian / Vegan</button>
     </div>
-
     <div class="search-workspace">
-      <div>
-        <p id="results-count" style="font-weight:600; color:#475569; margin-top:0;"></p>
+      <section aria-label="Menu search results">
+        <p id="results-count" aria-live="polite">Loading menu...</p>
         <div class="menu-grid" id="menu-results-grid"></div>
-      </div>
-
-      <aside class="cart-panel">
-        <h2 style="margin-top:0;">Your Campus Order</h2>
-        <p style="font-size:0.85rem; color:#475569; margin:0.25rem 0;">Items added from Purdue vendors</p>
-        <ul class="cart-list" id="cart-items-list">
-          <li style="color:#64748b;">Your order is empty.</li>
-        </ul>
-        <div style="display:flex; justify-content:space-between; font-weight:800; font-size:1.05rem; margin-top:0.5rem;">
-          <span>Total:</span>
-          <span id="cart-total">$0.00</span>
-        </div>
-        <button class="checkout-btn" id="place-order-btn">Place Campus Order</button>
-        <p id="order-feedback" style="font-size:0.85rem; color:#15803d; font-weight:600; margin-top:0.5rem;"></p>
+      </section>
+      <aside class="cart-panel" aria-label="Cart summary">
+        <h2 style="margin-top:0">Your Campus Order</h2>
+        <p id="cart-summary-count">Loading cart...</p>
+        <p><strong>Total: <span id="cart-summary-total">$0.00</span></strong></p>
+        <a href="cart.html" class="btn">View Cart &amp; Checkout</a>
+        <p id="order-feedback" role="status" aria-live="polite"></p>
       </aside>
     </div>
   </main>
-
   <script src="../js/shared.js"></script>
   <script>
+    // Search page owns discovery and Add to Order; cart.html owns quantity edits and checkout.
     let activeCategory = 'ALL';
-    let cart = [];
-    let debounceTimer = null;
-
+    let debounceTimer;
+    let requestNumber = 0;
     const searchInput = document.getElementById('search-input');
     const vendorSelect = document.getElementById('vendor-select');
     const grid = document.getElementById('menu-results-grid');
     const countEl = document.getElementById('results-count');
+    const feedback = document.getElementById('order-feedback');
+    const initialVendor = new URLSearchParams(location.search).get('vendor') || 'ALL';
+    const rawUser = localStorage.getItem('cfl_user') || sessionStorage.getItem('cfl_user');
+    let user = null;
+    try { user = rawUser ? JSON.parse(rawUser) : null; } catch (_) {}
+    const currency = value => Number(value).toLocaleString('en-US', { style:'currency', currency:'USD' });
 
-    const params = new URLSearchParams(window.location.search);
-    const initialVendor = params.get('vendor') || 'ALL';
-
-    async function fetchLiveMenu(isInitialLoad = false) {
-      countEl.textContent = 'Searching Purdue database...';
-
-      const queryParams = new URLSearchParams({
-        q: searchInput.value.trim(),
-        vendor: isInitialLoad ? initialVendor : vendorSelect.value,
-        category: activeCategory
-      });
-
-      try {
-        const res = await fetch(`/api/menu?${queryParams.toString()}`);
-        if (!res.ok) throw new Error('Failed to load menu');
-        const data = await res.json();
-
-        // Populate vendor dropdown dynamically from database Vendors table
-        if (isInitialLoad && Array.isArray(data.vendors)) {
-          vendorSelect.innerHTML = '<option value="ALL">All Purdue Vendors</option>';
-          data.vendors.forEach(v => {
-            const opt = document.createElement('option');
-            opt.value = v.name;
-            opt.textContent = `${v.booth} — ${v.name}`;
-            vendorSelect.appendChild(opt);
-          });
-          if (initialVendor !== 'ALL' && data.vendors.some(v => v.name === initialVendor)) {
-            vendorSelect.value = initialVendor;
-          }
-        }
-
-        renderItems(data.items || []);
-      } catch (err) {
-        countEl.textContent = 'Unable to reach database. Check your /api/menu connection.';
-        grid.innerHTML = '';
+    async function loadSummary() {
+      if (!user?.id) {
+        document.getElementById('cart-summary-count').textContent = 'Sign in to add items.';
+        return;
       }
+      try {
+        const response = await fetch(`/api/cart?userId=${encodeURIComponent(user.id)}`);
+        const data = await response.json();
+        if (!response.ok || !data.ok) throw new Error(data.error || 'Cart unavailable');
+        const count = (data.orders || []).reduce((n, order) => n + (order.items || []).reduce((m, item) => m + Number(item.quantity), 0), 0);
+        document.getElementById('cart-summary-count').textContent = `${count} item${count === 1 ? '' : 's'} in your cart`;
+        document.getElementById('cart-summary-total').textContent = currency(data.total || 0);
+      } catch (error) {
+        document.getElementById('cart-summary-count').textContent = 'Cart unavailable';
+        feedback.textContent = error.message;
+      }
+    }
+
+    async function addToCart(item, button) {
+      if (!user?.id) { location.href = 'signin.html'; return; }
+      if (!item.id) { feedback.textContent = 'This menu item has no database ID.'; return; }
+      button.disabled = true;
+      feedback.textContent = 'Adding item...';
+      try {
+        const response = await fetch('/api/cart', {
+          method: 'POST', headers: { 'Content-Type':'application/json' },
+          body: JSON.stringify({ action:'add', userId:user.id, itemId:item.id, quantity:1 })
+        });
+        const data = await response.json();
+        if (!response.ok || !data.ok) throw new Error(data.error || 'Unable to add item');
+        feedback.textContent = `${item.name} added to your cart.`;
+        await loadSummary();
+      } catch (error) {
+        feedback.textContent = error.message;
+      } finally { button.disabled = false; }
     }
 
     function renderItems(items) {
-      grid.innerHTML = '';
+      grid.replaceChildren();
       countEl.textContent = `Showing ${items.length} live database item${items.length === 1 ? '' : 's'}`;
-
-      items.forEach(item => {
+      for (const item of items) {
         const card = document.createElement('div');
         card.className = 'item-card';
-        card.innerHTML = `
-          <div>
-            <span class="badge">${item.category}</span>
-            <h3 style="margin:0.25rem 0; color:#0f172a;">${item.name}</h3>
-            <p style="font-size:0.85rem; color:#475569; margin:0.25rem 0;">
-              <strong>${item.booth}</strong> &bull; ${item.vendor_name}
-            </p>
-            <p style="font-size:0.8rem; color:#64748b; margin:0;">Est. Wait: ${item.wait ?? 5} min</p>
-          </div>
-          <div class="item-footer">
-            <strong style="font-size:1rem; color:#0f172a;">$${item.price.toFixed(2)}</strong>
-            <button class="add-btn" type="button">+ Add to Order</button>
-          </div>
-        `;
-        card.querySelector('.add-btn').addEventListener('click', () => addToCart(item));
-        grid.appendChild(card);
+        const content = document.createElement('div');
+        const badge = document.createElement('span');
+        badge.className = 'badge'; badge.textContent = item.category || '';
+        const heading = document.createElement('h3'); heading.textContent = item.name;
+        const vendor = document.createElement('p');
+        vendor.textContent = `${item.booth || ''} • ${item.vendor_name || ''}`;
+        const wait = document.createElement('p'); wait.textContent = `Est. Wait: ${item.wait ?? 5} min`;
+        content.append(badge, heading, vendor, wait);
+        const footer = document.createElement('div'); footer.className = 'item-footer';
+        const price = document.createElement('strong'); price.textContent = currency(item.price);
+        const button = document.createElement('button');
+        button.type = 'button'; button.className = 'add-btn'; button.textContent = '+ Add to Order';
+        button.addEventListener('click', () => addToCart(item, button));
+        footer.append(price, button); card.append(content, footer); grid.appendChild(card);
+      }
+    }
+
+    async function fetchLiveMenu(isInitialLoad = false) {
+      const currentRequest = ++requestNumber;
+      countEl.textContent = 'Searching Purdue database...';
+      const queryParams = new URLSearchParams({
+        q:searchInput.value.trim(), vendor:isInitialLoad ? initialVendor : vendorSelect.value,
+        category:activeCategory
       });
-    }
-
-    function addToCart(item) {
-      const existing = cart.find(c => c.id === item.id);
-      if (existing) {
-        existing.qty += 1;
-      } else {
-        cart.push({ id: item.id, name: item.name, vendorName: item.vendor_name, price: item.price, qty: 1 });
+      try {
+        const response = await fetch(`/api/menu?${queryParams}`);
+        if (!response.ok) throw new Error('Failed to load menu');
+        const data = await response.json();
+        if (currentRequest !== requestNumber) return;
+        if (isInitialLoad && Array.isArray(data.vendors)) {
+          vendorSelect.replaceChildren(new Option('All Purdue Vendors', 'ALL'));
+          for (const vendor of data.vendors) {
+            vendorSelect.add(new Option(`${vendor.booth} — ${vendor.name}`, vendor.name));
+          }
+          if (initialVendor !== 'ALL' && data.vendors.some(v => v.name === initialVendor)) vendorSelect.value = initialVendor;
+        }
+        renderItems(data.items || []);
+      } catch (_) {
+        if (currentRequest !== requestNumber) return;
+        countEl.textContent = 'Unable to reach database. Check your /api/menu connection.';
+        grid.replaceChildren();
       }
-      renderCart();
     }
-
-    function renderCart() {
-      const list = document.getElementById('cart-items-list');
-      const totalEl = document.getElementById('cart-total');
-      if (cart.length === 0) {
-        list.innerHTML = '<li style="color:#64748b;">Your order is empty.</li>';
-        totalEl.textContent = '$0.00';
-        return;
-      }
-
-      let total = 0;
-      list.innerHTML = '';
-      cart.forEach((item, idx) => {
-        total += item.price * item.qty;
-        const li = document.createElement('li');
-        li.innerHTML = `<span>${item.qty}x ${item.name} <small style="color:#64748b;">(${item.vendorName})</small></span> <strong>$${(item.price * item.qty).toFixed(2)}</strong>`;
-        li.style.cursor = 'pointer';
-        li.title = 'Click to remove 1';
-        li.addEventListener('click', () => {
-          if (item.qty > 1) item.qty -= 1;
-          else cart.splice(idx, 1);
-          renderCart();
-        });
-        list.appendChild(li);
-      });
-      totalEl.textContent = `$${total.toFixed(2)}`;
-    }
-
-    document.getElementById('place-order-btn').addEventListener('click', () => {
-      const feedback = document.getElementById('order-feedback');
-      if (cart.length === 0) {
-        feedback.style.color = '#be123c';
-        feedback.textContent = 'Add at least one item before placing an order.';
-        return;
-      }
-      const total = cart.reduce((sum, i) => sum + i.price * i.qty, 0).toFixed(2);
-      feedback.style.color = '#15803d';
-      feedback.textContent = `Order placed ($${total})! Ready for campus pickup.`;
-      cart = [];
-      renderCart();
-    });
-
-    // Debounce typing by 250ms so PostgreSQL isn't queried on every single keystroke
     searchInput.addEventListener('input', () => {
       clearTimeout(debounceTimer);
       debounceTimer = setTimeout(() => fetchLiveMenu(false), 250);
     });
-
     vendorSelect.addEventListener('change', () => fetchLiveMenu(false));
-
-    document.getElementById('category-pills').addEventListener('click', (e) => {
-      if (!e.target.classList.contains('pill-btn')) return;
-      document.querySelectorAll('.pill-btn').forEach(btn => btn.classList.remove('active'));
-      e.target.classList.add('active');
-      activeCategory = e.target.dataset.filter;
+    document.getElementById('category-pills').addEventListener('click', event => {
+      const button = event.target.closest('button[data-filter]');
+      if (!button) return;
+      document.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
+      button.classList.add('active'); activeCategory = button.dataset.filter;
       fetchLiveMenu(false);
     });
-
     fetchLiveMenu(true);
+    loadSummary();
   </script>
 </body>
 </html>
