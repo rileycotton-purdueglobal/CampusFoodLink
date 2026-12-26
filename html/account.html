@@ -6,68 +6,104 @@
   <title>Account | FOOD+</title>
   <link rel="stylesheet" href="../css/global.css" />
   <script>
-    // Keeps account data private to browser sessions that contain a saved cfl_user record.
-    if (!localStorage.getItem('cfl_user') && !sessionStorage.getItem('cfl_user')) {
-      window.location.replace('signin.html');
-    }
+    if (!localStorage.getItem('cfl_user') && !sessionStorage.getItem('cfl_user')) location.replace('signin.html');
   </script>
-  <!-- PWA Configuration -->
-<link rel="manifest" href="/manifest.webmanifest">
-<link rel="apple-touch-icon" href="/assets/ios/180.png">
-<meta name="theme-color" content="#16a34a">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="CampusFood+">
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="/assets/ios/180.png" />
+  <meta name="theme-color" content="#16a34a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="CampusFood+" />
+  <style>
+    .account-layout { display:grid; grid-template-columns:minmax(250px, .9fr) minmax(0, 1.7fr); gap:1.25rem; align-items:start; margin-top:1.5rem; }
+    .account-side { display:grid; gap:1rem; }
+    .account-panel { background:#fff; border:1px solid #d6dee7; border-radius:12px; padding:1.25rem; box-shadow:0 2px 8px rgba(15,23,42,.04); }
+    .account-panel h2 { font-size:1.1rem; margin:0 0 1rem; color:#0f172a; }
+    .profile-top { display:flex; align-items:center; gap:1rem; }
+    .profile-avatar { width:58px; height:58px; border-radius:50%; background:#dcfce7; color:#166534; display:grid; place-items:center; font-weight:800; font-size:1.2rem; flex-shrink:0; }
+    .profile-meta { min-width:0; flex:1; }
+    .profile-meta p { margin:.25rem 0; overflow-wrap:anywhere; }
+    .role-pill { background:#e2e8f0; border-radius:999px; padding:.2rem .6rem; font-size:.8rem; font-weight:700; }
+    .balance-value { font-size:2rem; font-weight:800; color:#166534; margin:.4rem 0; }
+    .muted { color:#64748b; font-size:.88rem; }
+    .history-head { display:flex; flex-wrap:wrap; align-items:start; justify-content:space-between; gap:1rem; margin-bottom:1rem; }
+    .date-controls { display:flex; align-items:end; gap:.5rem; flex-wrap:wrap; }
+    .date-controls label { display:grid; gap:.25rem; font-size:.78rem; font-weight:700; color:#475569; }
+    .date-controls input { padding:.5rem; border:1px solid #cbd5e1; border-radius:7px; max-width:145px; }
+    .vendor-tabs { display:flex; flex-wrap:wrap; gap:.4rem; padding-bottom:1rem; }
+    .vendor-tab { border:1px solid #cbd5e1; border-radius:999px; background:#fff; color:#334155; padding:.45rem .75rem; cursor:pointer; font-weight:600; }
+    .vendor-tab[aria-pressed="true"] { background:#166534; border-color:#166534; color:white; }
+    .table-scroll { overflow-x:auto; }
+    .history-table { width:100%; border-collapse:collapse; text-align:left; min-width:670px; }
+    .history-table th { background:#f1f5f9; color:#334155; font-size:.8rem; }
+    .history-table th, .history-table td { padding:.85rem .65rem; border-bottom:1px solid #e2e8f0; vertical-align:top; }
+    .history-table td { font-size:.9rem; }
+    .history-table .amount { text-align:right; white-space:nowrap; font-weight:700; }
+    .history-table .credit { color:#15803d; }
+    .history-table .debit { color:#be123c; }
+    .history-table .status { white-space:nowrap; }
+    .history-footer { margin-top:1rem; color:#475569; font-size:.85rem; }
+    @media(max-width:850px) { .account-layout { grid-template-columns:1fr; } }
+    @media(max-width:520px) { .date-controls input { max-width:130px; } }
+  </style>
 </head>
 <body>
   <header class="navbar">
-    <a href="../index.html" class="logo-link">
-      <img src="../assets/logo.jpg" alt="FOOD+ Logo" class="logo" onerror="this.style.display='none'" />
-      <span>FOOD+ CampusFoodLink</span>
-    </a>
-
+    <a href="../index.html" class="logo-link"><img src="../assets/logo.jpg" alt="FOOD+ Logo" class="logo" onerror="this.style.display='none'" /><span>FOOD+ CampusFoodLink</span></a>
     <nav class="nav-links">
-      <a href="../index.html">Home</a>
-      <a href="search.html">Search</a>
-      <a href="map.html">Map</a>
-      <a href="account.html" class="active">Account</a>
+      <a href="../index.html">Home</a><a href="search.html">Search</a><a href="map.html">Map</a><a href="cart.html">Cart</a><a href="account.html" class="active" aria-current="page">Account</a>
     </nav>
-
-    <div style="display: flex; align-items: center; gap: 10px;">
+    <div style="display:flex;align-items:center;gap:10px;">
       <span id="user-badge" class="status-pill connected"></span>
       <span id="db-status" class="status-pill">Checking DB...</span>
-      <button id="signout-btn" class="btn" style="padding: 6px 12px; font-size: 13px;">Sign Out</button>
+      <button id="signout-btn" class="btn" type="button">Sign Out</button>
     </div>
   </header>
-
   <main class="page">
     <h1 id="account-heading">Account</h1>
-    <p>View your profile details, dining balance, and recent activity.</p>
-
-    <div class="card-grid">
-      <div class="card">
-        <h3>Profile</h3>
-        <p><strong>Name:</strong> <span id="profile-name">Loading...</span></p>
-        <p><strong>Email:</strong> <span id="profile-email">Loading...</span></p>
-        <p><strong>Role:</strong> <span id="profile-role">Loading...</span></p>
-        <p><strong>Account ID:</strong> #<span id="profile-id">--------</span></p>
+    <p>Review your account details, Campus Bucks balance, and transaction activity.</p>
+    <div class="account-layout">
+      <div class="account-side">
+        <section class="account-panel" aria-labelledby="profile-title">
+          <h2 id="profile-title">Profile</h2>
+          <div class="profile-top">
+            <div id="profile-avatar" class="profile-avatar" aria-hidden="true">?</div>
+            <div class="profile-meta">
+              <p><strong id="profile-name">Loading...</strong> <span id="profile-role" class="role-pill"></span></p>
+              <p id="profile-email" class="muted"></p>
+              <p class="muted">Account ID: <span id="profile-id"></span></p>
+            </div>
+          </div>
+        </section>
+        <section class="account-panel" id="balance-card" aria-labelledby="balance-title">
+          <h2 id="balance-title">Campus Bucks Balance</h2>
+          <p id="balance-amount" class="balance-value">Loading...</p>
+          <p id="balance-updated" class="muted">Current balance</p>
+          <button id="refresh-account-btn" type="button" class="btn">Reload Account</button>
+          <button id="add-funds-btn" type="button" class="btn" hidden>Add $25.00 Funds</button>
+        </section>
       </div>
-
-      <div class="card" id="balance-card">
-        <h3>Dining Balance</h3>
-        <p class="balance" id="balance-amount">$0.00</p>
-        <button id="add-funds-btn" class="btn">Add $25.00 Funds</button>
-      </div>
-
-      <div class="card">
-        <h3>Recent Transactions</h3>
-        <div id="tx-list">
-          <p style="font-size: 14px;">Loading activity...</p>
+      <section class="account-panel" aria-labelledby="history-title">
+        <div class="history-head">
+          <div><h2 id="history-title">Transaction History</h2><p class="muted" style="margin:0">Filter activity by vendor and date.</p></div>
+          <div class="date-controls" aria-label="Transaction date range">
+            <label>From <input type="date" id="date-from" /></label>
+            <label>To <input type="date" id="date-to" /></label>
+            <button type="button" id="clear-dates-btn" class="btn">Clear</button>
+          </div>
         </div>
-      </div>
+        <div id="vendor-tabs" class="vendor-tabs" aria-label="Vendor filters"></div>
+        <div class="table-scroll">
+          <table class="history-table">
+            <thead><tr><th scope="col">Date / Time</th><th scope="col">Transaction ID</th><th scope="col">Vendor / Description</th><th scope="col" style="text-align:right">Amount</th><th scope="col">Status</th></tr></thead>
+            <tbody id="tx-table-body"><tr><td colspan="5">Loading transactions...</td></tr></tbody>
+          </table>
+        </div>
+        <p id="tx-count" class="history-footer" aria-live="polite"></p>
+        <p id="account-error" role="alert" class="muted"></p>
+      </section>
     </div>
   </main>
-
   <script src="../js/shared.js"></script>
   <script src="../js/account.js"></script>
 </body>
