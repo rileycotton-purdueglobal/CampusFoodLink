@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vendor Orders | FOOD+</title>
+  <link rel="stylesheet" href="../css/global.css" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <meta name="theme-color" content="#16a34a" />
+  <style>
+    .vendor-layout{display:grid;grid-template-columns:1fr;gap:1.25rem}
+    .vendor-tabs{display:flex;gap:.6rem;flex-wrap:wrap;margin:1rem 0}
+    .vendor-tabs button{border:1px solid #cbd5e1;background:white;border-radius:8px;padding:.6rem 1rem;cursor:pointer;font-weight:700}
+    .vendor-tabs button[aria-pressed=true]{background:#166534;color:white;border-color:#166534}
+    .order-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:1rem}
+    .order-card{background:white;border:1px solid #cbd5e1;border-radius:12px;padding:1.2rem}
+    .order-card h3{margin:.25rem 0}.order-card ul{padding-left:1.3rem}
+    .order-card li{margin:.35rem 0}.order-actions{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem}
+    .order-actions button{padding:.55rem .8rem;border-radius:8px;cursor:pointer;border:1px solid #cbd5e1;background:#f8fafc;font-weight:700}
+    .order-actions button.primary{background:#166534;color:white;border-color:#166534}
+    .order-actions button.reject{color:#b91c1c;border-color:#fecaca}
+    .order-actions button:disabled{opacity:.5;cursor:wait}
+    .order-meta{font-size:.88rem;color:#475569}.order-status{font-weight:800;color:#166534}
+    .history-filters{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin-bottom:1rem}
+    .history-filters select{padding:.5rem;border:1px solid #cbd5e1;border-radius:8px}
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <a href="../index.html" class="logo-link"><img src="../assets/logo.jpg" alt="FOOD+ Logo" class="logo" onerror="this.style.display='none'" /><span>FOOD+ CampusFoodLink</span></a>
+    <nav class="nav-links"><a href="../index.html">Home</a><a href="search.html">Search</a><a href="map.html">Map</a><a href="cart.html">Cart</a><a href="account.html">Account</a><a href="vendor-orders.html" class="active">Vendor Orders</a></nav>
+    <div style="display:flex;gap:10px;align-items:center"><span id="user-badge" class="status-pill connected"></span><span id="db-status" class="status-pill">Checking DB...</span><button id="signout-btn" class="btn" type="button">Sign Out</button></div>
+  </header>
+  <main class="page vendor-layout">
+    <div><h1>Vendor Order Fulfillment</h1><p id="vendor-heading">Loading your orders...</p></div>
+    <div class="vendor-tabs" aria-label="Order views">
+      <button type="button" data-view="active" aria-pressed="true">Incoming &amp; Active</button>
+      <button type="button" data-view="history" aria-pressed="false">Order History</button>
+      <button type="button" id="refresh-orders">Refresh</button>
+    </div>
+    <div id="vendor-feedback" role="status" aria-live="polite"></div>
+    <div id="history-filters" class="history-filters" hidden><label for="history-status">Status</label><select id="history-status"><option value="ALL">All</option><option value="Complete">Complete</option><option value="Rejected">Rejected</option></select></div>
+    <section id="orders-list" class="order-grid" aria-label="Vendor orders"></section>
+  </main>
+  <script src="../js/shared.js"></script><script src="../js/vendor-orders.js"></script>
+</body>
+</html>
