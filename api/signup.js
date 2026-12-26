@@ -70,8 +70,8 @@ export default async function handler(req, res) {
 
     if (role === 'Student') {
       await sql`
-        INSERT INTO mealbalances (studentid)
-        VALUES (${newUser.id})
+        INSERT INTO mealbalances (studentid, currentbalance, transactiontype))
+        VALUES (${newUser.id}, 1000.00, 'InitialAllocation')
       `;
     }
 
