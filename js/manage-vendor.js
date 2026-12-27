@@ -39,8 +39,37 @@
         cell.append(sel);row.append(cell);body.append(row);
       }
       if(!d.orders.length){const row=document.createElement('tr'),td=document.createElement('td');td.colSpan=6;td.textContent='No orders yet.';row.append(td);body.append(row);}
-    }catch(e){$('vendorFeedback').textContent=e.message; $('restaurantRead').textContent='Unable to load shop details.'; $('ordersBody').replaceChildren(); const row=document.createElement('tr'),cell=document.createElement('td');cell.colSpan=6;cell.textContent=e.message;row.append(cell);$('ordersBody').append(row);}
+    }catch(e){$('vendorFeedback').textContent=e.message; $('shopRead').textContent='Unable to load shop details.'; $('ordersBody').replaceChildren(); const row=document.createElement('tr'),cell=document.createElement('td');cell.colSpan=6;cell.textContent=e.message;row.append(cell);$('ordersBody').append(row);}
   }
+    function renderCuisines(){
+      $('cuisineList').textContent=cuisines.map(c=>c.name).join(', ')||'No cuisines assigned';
+      const chosen=new Set(cuisines.map(c=>c.id)),select=$('cuisineChoice');
+      select.replaceChildren(new Option('Select cuisine',''));
+      for(const c of availableCuisines.filter(c=>!chosen.has(c.id)))select.append(new Option(c.name,c.id));
+      const list=$('assignedCuisines');list.replaceChildren();
+      for(const c of cuisines){
+        const row=document.createElement('div');row.className='profile-actions';
+        const label=document.createElement('span');label.textContent=c.name;
+        const remove=document.createElement('button');remove.type='button';remove.className='btn';remove.textContent='Remove';
+        remove.addEventListener('click',()=>changeCuisine('removeCuisine',c.id));
+        row.append(label,remove);list.append(row);
+      }
+    }
+    async function changeCuisine(action,cuisineId){
+      if(!cuisineId){$('cuisineFeedback').textContent='Select a cuisine type.';return;}
+      const password=prompt('Enter your account password to update shop cuisines:');
+      if(!password)return;
+      $('addCuisine').disabled=true;
+      try{
+        const r=await fetch('/api/manage-vendor',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:user.id,...(vendorId?{vendorId}:{}),action,cuisineId,currentPassword:password})});
+        const d=await r.json();if(!r.ok||!d.ok)throw Error(d.error||'Unable to update cuisines');
+        $('cuisineFeedback').textContent='Cuisine assignments updated.';await load();
+      }catch(e){$('cuisineFeedback').textContent=e.message;}
+      finally{$('addCuisine').disabled=false;}
+    }
+    $('editCuisines').addEventListener('click',()=>{$('cuisineEditor').hidden=false;renderCuisines();});
+    $('closeCuisines').addEventListener('click',()=>{$('cuisineEditor').hidden=true;});
+    $('addCuisine').addEventListener('click',()=>changeCuisine('assignCuisine',$('cuisineChoice').value));
   $('editBtn').addEventListener('click',()=>{if(!vendor)return;$('businessName').value=vendor.businessName;$('phone').value=vendor.phone||'';$('shopEdit').hidden=false;$('editBtn').hidden=true;});
   $('cancelEdit').addEventListener('click',()=>{$('shopEdit').hidden=true;$('editBtn').hidden=false;$('editPassword').value='';});
   $('shopEdit').addEventListener('submit',async e=>{
