@@ -18,7 +18,7 @@ export default async function handler(req,res) {
     const {rows:accounts}=await db.query(`SELECT u.vendorid, v.businessname, u.passwordhash, r.roletype FROM users u JOIN vendors v ON v.id=u.vendorid JOIN userroles ur ON ur.userid=u.id JOIN roles r ON r.id=ur.roleid WHERE u.id=$1 AND u.active=TRUE AND r.roletype='Vendor'`,[userId]);
     if(!accounts.length)return res.status(403).json({ok:false,error:'Vendor or admin required'});
     const vendorId=accounts[0].vendorid;
-    if(!uuid(vendorId))return res.status(400).json({ok:false,error:'Vendor required'});
+    // The JOIN to Vendors above already verifies that this user has an associated shop.
     if(req.method==='PATCH' && !validPassword(b.currentPassword,accounts[0].passwordhash))return res.status(401).json({ok:false,error:'Incorrect password'});
     if(req.method==='PATCH') {
       const name=String(b.businessName||'').trim(),phone=String(b.phone||'').trim();
