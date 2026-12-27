@@ -23,8 +23,8 @@
 <form id="user-editor" hidden style="border:1px solid #cbd5e1;border-radius:10px;padding:16px;margin:16px 0;display:none">
 <h2>Edit User</h2><input id="edit-id" type="hidden">
 <div class="users-filters"><label>First Name<input id="edit-first" required maxlength="100"></label><label>Last Name<input id="edit-last" required maxlength="100"></label><label>Email<input id="edit-email" type="email" required maxlength="254"></label><label>Phone<input id="edit-phone" maxlength="30"></label><label>Active <input id="edit-active" type="checkbox"></label></div>
-<p>Role and shop assignments will be handled separately to avoid accidental access changes.</p>
-<button class="btn" type="submit">Save Changes</button> <button class="btn" type="button" id="cancel-edit">Cancel</button>
+<fieldset><legend>Roles (select one or more)</legend><label><input type="checkbox" id="role-student" value="Student"> Student</label> <label><input type="checkbox" id="role-vendor" value="Vendor"> Vendor</label> <label><input type="checkbox" id="role-admin" value="Administrator"> Administrator</label></fieldset><div id="vendor-association" hidden><label for="edit-vendor">Associated Vendor (required for Vendor role)</label><select id="edit-vendor"><option value="">Please choose a Vendor</option></select><p id="vendor-help" role="status"></p></div>
+<p id="edit-feedback" role="alert" aria-live="assertive"></p><button class="btn" type="submit">Save Changes</button> <button class="btn" type="button" id="cancel-edit">Cancel</button>
 </form>
 <div id="users-workspace" hidden>
 <div class="users-filters"><label>Search users<input id="search-users" type="search" placeholder="Name or email"></label><label>Role<select id="filter-role"><option value="ALL">All Roles</option><option value="Student">Student</option><option value="Vendor">Vendor</option><option value="Administrator">Administrator</option></select></label><label>Status<select id="filter-status"><option value="ALL">All</option><option value="true">Active</option><option value="false">Inactive</option></select></label><button id="clear-users" class="btn" type="button">Clear Filters</button></div>
