@@ -1,0 +1,54 @@
+// Save as js/manage-vendor.js
+(() => {
+  const $=id=>document.getElementById(id), user=(()=>{for(const s of [localStorage,sessionStorage]){try{const u=JSON.parse(s.getItem('cfl_user')||'null');if(u?.id)return u;}catch{}}return null;})();
+  if(!user){location.replace('signin.html');return;}
+  const vendorId=user.role==='Admin'?new URLSearchParams(location.search).get('vendorId'):null;
+  const params=new URLSearchParams({userId:user.id});if(vendorId){params.set('vendorId',vendorId);document.querySelector('a[href="manage-menu.html"]').href=`manage-menu.html?vendorId=${encodeURIComponent(vendorId)}`;}
+  const transitions={Submitted:['Preparing','Rejected'],Preparing:['Ready'],Ready:['Complete']};
+  let vendor;
+  async function load(){
+    try{
+      const r=await fetch(`/api/manage-vendor?${params}`),d=await r.json();if(!r.ok||!d.ok)throw Error(d.error||'Unable to load restaurant');
+      vendor=d.vendor;$('heading').textContent=vendor.businessName;
+      $('restaurantRead').replaceChildren();
+      for(const [label,value] of [['Business',vendor.businessName],['Phone',vendor.phone],['Email',vendor.email],['Booth',vendor.booth],['Location',vendor.location],['Hours',`${vendor.hourStart||'?'} - ${vendor.hourEnd||'?'}`]]){
+        const p=document.createElement('p');p.textContent=`${label}: ${value||'Not provided'}`;$('restaurantRead').append(p);
+      }
+      $('cuisineList').textContent=d.cuisines.map(c=>c.name).join(', ')||'No cuisines assigned';
+      const body=$('ordersBody');body.replaceChildren();
+      for(const o of d.orders){
+        const row=document.createElement('tr');
+        for(const value of [new Date(o.createdAt).toLocaleString(),o.id.slice(0,8).toUpperCase(),o.studentName,Number(o.totalAmount).toFixed(2),o.status]){
+          const td=document.createElement('td');td.textContent=value;row.append(td);
+        }
+        const cell=document.createElement('td'),sel=document.createElement('select');sel.setAttribute('aria-label',`Action for order ${o.id.slice(0,8)}`);
+        sel.append(new Option('Actions',''));
+        for(const action of transitions[o.status]||[])sel.append(new Option(action,action));
+        sel.disabled=!(transitions[o.status]||[]).length;
+        sel.addEventListener('change',async()=>{
+          const action=sel.value;if(!action)return;
+          const password=prompt(`Current password to ${action.toLowerCase()} this order:`);sel.value='';if(!password)return;
+          sel.disabled=true;
+          try{
+            const r=await fetch('/api/vendor-orders',{method:'POST',headers:{'Content-Type':'application/json','x-vendor-password':password},body:JSON.stringify({userId:user.id,orderId:o.id,status:action})});
+            const d=await r.json();if(!r.ok||!d.ok)throw Error(d.error||'Unable to update order');
+            $('orderFeedback').textContent='Order updated.';await load();
+          }catch(e){$('orderFeedback').textContent=e.message;sel.disabled=false;}
+        });
+        cell.append(sel);row.append(cell);body.append(row);
+      }
+      if(!d.orders.length){const row=document.createElement('tr'),td=document.createElement('td');td.colSpan=6;td.textContent='No orders yet.';row.append(td);body.append(row);}
+    }catch(e){$('vendorFeedback').textContent=e.message;}
+  }
+  $('editBtn').addEventListener('click',()=>{if(!vendor)return;$('businessName').value=vendor.businessName;$('phone').value=vendor.phone||'';$('restaurantEdit').hidden=false;$('editBtn').hidden=true;});
+  $('cancelEdit').addEventListener('click',()=>{$('restaurantEdit').hidden=true;$('editBtn').hidden=false;$('editPassword').value='';});
+  $('restaurantEdit').addEventListener('submit',async e=>{
+    e.preventDefault();
+    try{
+      const r=await fetch('/api/manage-vendor',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:user.id,...(vendorId?{vendorId}:{}),businessName:$('businessName').value,phone:$('phone').value,currentPassword:$('editPassword').value})});
+      const d=await r.json();if(!r.ok||!d.ok)throw Error(d.error||'Save failed');
+      $('restaurantEdit').hidden=true;$('editBtn').hidden=false;$('editPassword').value='';$('vendorFeedback').textContent='Restaurant updated.';await load();
+    }catch(e){$('vendorFeedback').textContent=e.message;}
+  });
+  $('refresh').addEventListener('click',load);load();
+})();
