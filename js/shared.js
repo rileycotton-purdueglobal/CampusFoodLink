@@ -28,7 +28,18 @@ if (raw && userBadge) {
     });
   }
 }
+if (nav && ['Vendor', 'Administrator'].includes(user.role)) {
+  if (!nav.querySelector('a[href$="manage-vendor.html"]')) {
+    const shopLink = document.createElement('a');
 
+    shopLink.href = window.location.pathname.includes('/html/')
+      ? 'manage-vendor.html'
+      : 'html/manage-vendor.html';
+
+    shopLink.textContent = 'Shop';
+    nav.appendChild(shopLink);
+  }
+}
   if (signoutBtn) {
     signoutBtn.addEventListener('click', () => {
       localStorage.removeItem('cfl_user');

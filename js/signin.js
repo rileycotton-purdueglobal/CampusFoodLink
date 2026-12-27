@@ -108,7 +108,7 @@ document.getElementById('auth-form').addEventListener('submit', async (e) => {
     storage.setItem('cfl_user', JSON.stringify(data.user));
 
 window.location.href = data.user.role === 'Vendor'
-  ? 'vendor-orders.html'
+  ? 'manage-vendor.html'
   : '../index.html';
   } catch (err) {
     errorBox.textContent = 'Network error connecting to server.';
