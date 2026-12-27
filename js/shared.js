@@ -4,18 +4,30 @@ function initAuth() {
   const userBadge = document.getElementById('user-badge');
   const signoutBtn = document.getElementById('signout-btn');
 
-  if (raw && userBadge) {
-    const user = JSON.parse(raw);
-    userBadge.textContent = `${user.firstName} (${user.role})`;
-    const nav = document.querySelector('.nav-links');
-    if (nav && user.role === 'Administrator' && !nav.querySelector('a[href$="manage-users.html"]')) {
-      const link = document.createElement('a');
-      link.href = window.location.pathname.includes('/html/') ? 'manage-users.html' : 'html/manage-users.html';
-      link.textContent = 'Users';
-      nav.appendChild(link);
-    }
+if (raw && userBadge) {
+  const user = JSON.parse(raw);
+  userBadge.textContent = `${user.firstName} (${user.role})`;
 
+  const nav = document.querySelector('.nav-links');
+
+  if (nav && user.role === 'Administrator') {
+    const inHtmlFolder = window.location.pathname.includes('/html/');
+
+    const adminLinks = [
+      { text: 'Users', href: 'manage-users.html' },
+      { text: 'Locations', href: 'manage-locations.html' }
+    ];
+
+    adminLinks.forEach(link => {
+      if (!nav.querySelector(`a[href$="${link.href}"]`)) {
+        const a = document.createElement('a');
+        a.href = inHtmlFolder ? link.href : `html/${link.href}`;
+        a.textContent = link.text;
+        nav.appendChild(a);
+      }
+    });
   }
+}
 
   if (signoutBtn) {
     signoutBtn.addEventListener('click', () => {
