@@ -1,4 +1,4 @@
-// Save as js/manage-users.js. Listing only; CRUD follows after verification.
+// Save as js/manage-users.js. User listing and basic profile editing.
 (() => {
   'use strict';
   const el = id => document.getElementById(id);
@@ -24,8 +24,7 @@
       const action = document.createElement('td');
       const edit = document.createElement('button');
       edit.type = 'button'; edit.className = 'btn'; edit.textContent = 'Edit';
-      edit.disabled = true; edit.title = 'User editing will be added in the next phase';
-      edit.style.backgroundColor = '#e2e8f0'; edit.style.color = '#64748b'; edit.style.cursor = 'not-allowed';
+      edit.addEventListener('click', () => openEditor(u));
       action.append(edit); row.append(action);
       cell(row, `${u.firstName || ''} ${u.lastName || ''}`.trim());
       cell(row, u.email || ''); cell(row, (u.roles || []).join(', '));
@@ -35,6 +34,34 @@
     if (!visible.length) { const row = document.createElement('tr'); cell(row, 'No users match these filters.').colSpan = 6; body.append(row); }
     el('users-count').textContent = `Showing ${visible.length} of ${users.length} users (up to 500 loaded)`;
   }
+  function openEditor(u) {
+    el('edit-id').value = u.id;
+    el('edit-first').value = u.firstName || '';
+    el('edit-last').value = u.lastName || '';
+    el('edit-email').value = u.email || '';
+    el('edit-phone').value = u.phone || '';
+    el('edit-active').checked = Boolean(u.active);
+    el('user-editor').hidden = false;
+    el('user-editor').style.display = 'block';
+    el('user-editor').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  function closeEditor() { el('user-editor').hidden = true; el('user-editor').style.display = 'none'; }
+  el('cancel-edit').addEventListener('click', closeEditor);
+  el('user-editor').addEventListener('submit', async event => {
+    event.preventDefault();
+    const save = el('user-editor').querySelector('[type="submit"]'); save.disabled = true;
+    try {
+      const response = await fetch('/api/manage-users', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({
+        action: 'update', userId: user.id, password, targetId: el('edit-id').value,
+        firstName: el('edit-first').value.trim(), lastName: el('edit-last').value.trim(),
+        email: el('edit-email').value.trim(), phone: el('edit-phone').value.trim(), active: el('edit-active').checked
+      }) });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.ok) throw new Error(data.error || 'Update failed');
+      closeEditor(); await load(); feedback('User updated successfully.');
+    } catch (error) { feedback(error.message); }
+    finally { save.disabled = false; }
+  });
   async function load() {
     if (!password) { feedback('Enter your Administrator password first.'); return; }
     el('load-users').disabled = true; feedback('Loading users...');
