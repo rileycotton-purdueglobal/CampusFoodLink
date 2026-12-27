@@ -9,6 +9,28 @@ function initAuth() {
     userBadge.textContent = `${user.firstName} (${user.role})`;
   }
 
+  // Add the shared Manage Shop link for signed-in vendors only.
+  const nav = document.querySelector('.nav-links');
+  if (nav) {
+    let user = null;
+    try { user = raw ? JSON.parse(raw) : null; } catch (_) { /* Ignore invalid login state. */ }
+    const existing = document.getElementById('manage-shop-link');
+    if (user?.role === 'Vendor') {
+      const link = existing || document.createElement('a');
+      link.id = 'manage-shop-link';
+      link.textContent = 'Manage Shop';
+      const inHtmlFolder = window.location.pathname.includes('/html/');
+      link.href = inHtmlFolder ? 'manage-vendor.html' : 'html/manage-vendor.html';
+      if (window.location.pathname.endsWith('/manage-vendor.html')) {
+        link.classList.add('active');
+        link.setAttribute('aria-current', 'page');
+      }
+      if (!existing) nav.appendChild(link);
+    } else if (existing) {
+      existing.remove();
+    }
+  }
+
   if (signoutBtn) {
     signoutBtn.addEventListener('click', () => {
       localStorage.removeItem('cfl_user');
