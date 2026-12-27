@@ -19,18 +19,35 @@
     if (!response.ok || !data.ok) throw new Error(data.error || `Request failed (${response.status})`);
     return data;
   }
+  async function loadCuisines() {
+    const host = $('cuisines');
+    try {
+      const response = await fetch(`/api/manage-cuisines?userId=${encodeURIComponent(state.userId)}`, {
+        headers: { 'x-vendor-password': state.password }
+      });
+      const data = await response.json();
+      if (!response.ok || !data.ok) throw new Error(data.error || 'Unable to load cuisines');
+      host.replaceChildren();
+      const current = document.createElement('p');
+      current.textContent = data.assigned.length ? data.assigned.map(c => c.name).join(', ') : 'No cuisines assigned.';
+      host.append(current);
+      const note = document.createElement('p'); note.className = 'manage-meta';
+      note.textContent = 'Available classifications: ' + data.available.map(c => c.name).join(', ');
+      host.append(note);
+    } catch (e) { host.textContent = `Cuisine lookup: ${e.message}`; }
+  }
   function render() {
     const host = $('items'); host.replaceChildren();
     if (!state.items.length) { const p = document.createElement('p'); p.textContent = 'No menu items yet.'; host.append(p); return; }
     for (const item of state.items) {
-      const row = document.createElement('div'); row.className = 'row';
+      const row = document.createElement('div'); row.className = 'manage-row';
       const info = document.createElement('div');
       const title = document.createElement('strong'); title.textContent = item.name;
-      const detail = document.createElement('div'); detail.className = 'muted';
+      const detail = document.createElement('div'); detail.className = 'manage-meta';
       detail.textContent = `${item.categoryName} · $${Number(item.price).toFixed(2)} · ${item.isAvailable ? 'Available' : 'Unavailable'}`;
       info.append(title, detail);
       const actions = document.createElement('div');
-      const edit = document.createElement('button'); edit.type = 'button'; edit.textContent = 'Edit'; edit.className = 'secondary'; edit.addEventListener('click', () => showEditor(item));
+      const edit = document.createElement('button'); edit.type = 'button'; edit.textContent = 'Edit'; edit.className = 'btn'; edit.addEventListener('click', () => showEditor(item));
       const toggle = document.createElement('button'); toggle.type = 'button'; toggle.textContent = item.isAvailable ? 'Disable' : 'Enable';
       toggle.addEventListener('click', async () => {
         toggle.disabled = true;
@@ -60,7 +77,7 @@
       const data = await api('GET');
       state.items = data.items; state.categories = data.categories; state.vendorId = data.vendorId;
       $('vendorName').textContent = `${data.vendorName} · Manage Menu`;
-      $('workspace').hidden = false; $('editor').hidden = true; render(); msg('Menu loaded.');
+      $('workspace').hidden = false; $('editor').hidden = true; render(); await loadCuisines(); msg('Menu loaded.');
     } catch (e) { $('workspace').hidden = true; msg(e.message, true); }
     finally { $('load').disabled = false; }
   }
