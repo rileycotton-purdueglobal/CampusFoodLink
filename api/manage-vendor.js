@@ -11,11 +11,11 @@ export default async function handler(req,res) {
   res.setHeader('Cache-Control','no-store');
   if (!['GET','PATCH'].includes(req.method)) return res.status(405).json({ok:false,error:'Method not allowed'});
   const b=req.body || {}, userId=req.method==='GET'?req.query?.userId:b.userId;
-  if(!uuid(userId)) return res.status(400).json({ok:false,error:'Invalid user'});
+  if(typeof userId !== 'string' || !userId.trim()) return res.status(400).json({ok:false,error:'Missing signed-in user ID'});
   let pool,db;
   try {
     pool=new Pool({connectionString:process.env.DATABASE_URL});db=await pool.connect();
-    const {rows:accounts}=await db.query(`SELECT u.vendorid,u.passwordhash,r.roletype FROM users u JOIN userroles ur ON ur.userid=u.id JOIN roles r ON r.id=ur.roleid WHERE u.id=$1 AND u.active=TRUE AND r.roletype IN ('Vendor','Admin')`,[userId]);
+    const {rows:accounts}=await db.query(`SELECT u.vendorid,u.passwordhash,r.roletype FROM users u JOIN userroles ur ON ur.userid=u.id JOIN roles r ON r.id=ur.roleid WHERE u.id::text=$1 AND u.active=TRUE AND r.roletype IN ('Vendor','Admin')`,[userId]);
     if(!accounts.length)return res.status(403).json({ok:false,error:'Vendor or admin required'});
     const admin=accounts.some(a=>a.roletype==='Admin');
     const vendorId=admin && uuid(req.method==='GET'?req.query?.vendorId:b.vendorId) ? (req.method==='GET'?req.query.vendorId:b.vendorId) : accounts.find(a=>a.roletype==='Vendor')?.vendorid;
@@ -27,7 +27,7 @@ export default async function handler(req,res) {
       await db.query('UPDATE vendors SET businessname=$1,phone=$2,lastupdated=NOW() WHERE id=$3',[name,phone,vendorId]);
     }
     const {rows:vendors}=await db.query(`SELECT v.id,v.businessname AS "businessName",v.phone,v.emailaddress AS "email",v.hourstart AS "hourStart",v.hourend AS "hourEnd",v.estimatedwaitminutes AS "wait",b.boothnumber AS "booth",b.locationdescription AS "location" FROM vendors v LEFT JOIN booths b ON b.id=v.boothid WHERE v.id=$1`,[vendorId]);
-    if(!vendors.length)return res.status(404).json({ok:false,error:'Restaurant not found'});
+    if(!vendors.length)return res.status(404).json({ok:false,error:'Shop not found'});
     const {rows:orders}=await db.query(`SELECT o.id,o.status,o.totalamount AS "totalAmount",o.createdat AS "createdAt",u.firstname||' '||u.lastname AS "studentName" FROM orders o JOIN users u ON u.id=o.userid WHERE o.vendorid=$1 AND o.status<>'Draft' ORDER BY o.createdat DESC LIMIT 500`,[vendorId]);
     const {rows:items}=await db.query(`SELECT oi.orderid AS "orderId",mi.itemname AS "itemName",oi.quantity FROM orderitems oi JOIN orders o ON o.id=oi.orderid JOIN menuitems mi ON mi.id=oi.itemid WHERE o.vendorid=$1 AND o.status<>'Draft'`,[vendorId]);
     const {rows:cuisines}=await db.query(`SELECT DISTINCT c.id,c.cuisinetype AS name FROM vendormenucategories vm JOIN menucuisinetype c ON c.id=vm.cuisinecategoryid WHERE vm.vendorid=$1 ORDER BY name`,[vendorId]);
