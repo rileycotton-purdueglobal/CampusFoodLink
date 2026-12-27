@@ -39,7 +39,7 @@
         cell.append(sel);row.append(cell);body.append(row);
       }
       if(!d.orders.length){const row=document.createElement('tr'),td=document.createElement('td');td.colSpan=6;td.textContent='No orders yet.';row.append(td);body.append(row);}
-    }catch(e){$('vendorFeedback').textContent=e.message;}
+    }catch(e){$('vendorFeedback').textContent=e.message; $('restaurantRead').textContent='Unable to load shop details.'; $('ordersBody').replaceChildren(); const row=document.createElement('tr'),cell=document.createElement('td');cell.colSpan=6;cell.textContent=e.message;row.append(cell);$('ordersBody').append(row);}
   }
   $('editBtn').addEventListener('click',()=>{if(!vendor)return;$('businessName').value=vendor.businessName;$('phone').value=vendor.phone||'';$('shopEdit').hidden=false;$('editBtn').hidden=true;});
   $('cancelEdit').addEventListener('click',()=>{$('shopEdit').hidden=true;$('editBtn').hidden=false;$('editPassword').value='';});
