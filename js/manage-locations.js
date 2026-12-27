@@ -24,13 +24,13 @@
     $('campus-body').replaceChildren();
     for (const c of campuses) {
       const tr = document.createElement('tr'), td = document.createElement('td'), b = document.createElement('button');
-      b.textContent='Edit'; b.type='button'; b.onclick=()=>openEditor('campus',c); td.append(b);tr.append(td);
+      b.textContent='Edit'; b.type='button';b.className='btn'; b.onclick=()=>openEditor('campus',c); td.append(b);tr.append(td);
       [c.name,c.phone,c.email,c.active?'Yes':'No',booths.filter(x=>x.campusId===c.id).length].forEach(v=>cell(tr,v));$('campus-body').append(tr);
     }
     $('booth-body').replaceChildren();
     for (const bth of booths.filter(b=>$('campus-filter').value==='ALL'||b.campusId===$('campus-filter').value)) {
       const tr=document.createElement('tr'),td=document.createElement('td'),b=document.createElement('button');
-      b.textContent='Edit';b.type='button';b.onclick=()=>openEditor('booth',bth);td.append(b);tr.append(td);
+      b.textContent='Edit';b.type='button';b.className='btn';b.onclick=()=>openEditor('booth',bth);td.append(b);tr.append(td);
       const campus=campuses.find(c=>c.id===bth.campusId);
       [bth.number,campus?.name||'',bth.description,`${bth.x}, ${bth.y}`,`${bth.width} x ${bth.height}`,bth.active?'Yes':'No',bth.shopName||''].forEach(v=>cell(tr,v));$('booth-body').append(tr);
     }
