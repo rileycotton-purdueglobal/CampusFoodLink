@@ -15,7 +15,7 @@
       for(const [label,value] of [['Business',vendor.businessName],['Phone',vendor.phone],['Email',vendor.email],['Booth',vendor.booth],['Location',vendor.location],['Hours',`${vendor.hourStart||'?'} - ${vendor.hourEnd||'?'}`]]){
         const p=document.createElement('p');p.textContent=`${label}: ${value||'Not provided'}`;$('shopRead').append(p);
       }
-      $('cuisineList').textContent=d.cuisines.map(c=>c.name).join(', ')||'No cuisines assigned';
+      cuisines = d.cuisines || []; availableCuisines = d.availableCuisines || []; renderCuisines();
       const body=$('ordersBody');body.replaceChildren();
       for(const o of d.orders){
         const row=document.createElement('tr');
