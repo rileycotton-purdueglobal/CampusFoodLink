@@ -1,4 +1,4 @@
-// Save as api/manage-users.js. Read-only admin user directory.
+// Save as api/manage-users.js. Admin user directory and basic profile updates.
 import { neon } from '@neondatabase/serverless';
 import crypto from 'node:crypto';
 
@@ -27,6 +27,25 @@ export default async function handler(req, res) {
     `;
     if (!admins.length || !verifyPassword(password, admins[0].passwordhash))
       return res.status(403).json({ ok: false, error: 'Administrator credentials required' });
+    if (req.body.action === 'update') {
+      const { targetId, firstName, lastName, email, phone, active } = req.body;
+      if (!uuid(targetId) || typeof firstName !== 'string' || !firstName.trim() || firstName.length > 100 ||
+          typeof lastName !== 'string' || !lastName.trim() || lastName.length > 100 ||
+          typeof email !== 'string' || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+          typeof phone !== 'string' || phone.length > 30 || typeof active !== 'boolean')
+        return res.status(400).json({ ok: false, error: 'Invalid user fields' });
+      if (targetId === userId && !active)
+        return res.status(400).json({ ok: false, error: 'Cannot deactivate your own administrator account' });
+      const duplicate = await sql`SELECT id FROM users WHERE LOWER(primaryemailaddress) = LOWER(${email.trim()}) AND id <> ${targetId} LIMIT 1`;
+      if (duplicate.length) return res.status(409).json({ ok: false, error: 'Email already in use' });
+      const changed = await sql`
+        UPDATE users SET firstname = ${firstName.trim()}, lastname = ${lastName.trim()},
+          primaryemailaddress = ${email.trim()}, mobilephone = ${phone.trim() || null}, active = ${active}
+        WHERE id = ${targetId} RETURNING id
+      `;
+      if (!changed.length) return res.status(404).json({ ok: false, error: 'User not found' });
+      return res.status(200).json({ ok: true, updated: 1 });
+    }
     const users = await sql`
       SELECT u.id, u.firstname AS "firstName", u.lastname AS "lastName",
         u.primaryemailaddress AS "email", u.studentemailaddress AS "studentEmail",

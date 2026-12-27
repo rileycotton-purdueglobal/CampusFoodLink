@@ -20,6 +20,12 @@
 <section class="users-panel"><div class="users-head"><h2>User List</h2><button id="refresh-users" class="btn" type="button">Refresh</button></div>
 <div class="users-auth"><label>Administrator password<input id="admin-password" type="password" autocomplete="current-password" placeholder="Required to load users"></label><button id="load-users" class="btn" type="button">Load Users</button></div>
 <p id="users-feedback" role="status" aria-live="polite"></p>
+<form id="user-editor" hidden style="border:1px solid #cbd5e1;border-radius:10px;padding:16px;margin:16px 0;display:none">
+<h2>Edit User</h2><input id="edit-id" type="hidden">
+<div class="users-filters"><label>First Name<input id="edit-first" required maxlength="100"></label><label>Last Name<input id="edit-last" required maxlength="100"></label><label>Email<input id="edit-email" type="email" required maxlength="254"></label><label>Phone<input id="edit-phone" maxlength="30"></label><label>Active <input id="edit-active" type="checkbox"></label></div>
+<p>Role and shop assignments will be handled separately to avoid accidental access changes.</p>
+<button class="btn" type="submit">Save Changes</button> <button class="btn" type="button" id="cancel-edit">Cancel</button>
+</form>
 <div id="users-workspace" hidden>
 <div class="users-filters"><label>Search users<input id="search-users" type="search" placeholder="Name or email"></label><label>Role<select id="filter-role"><option value="ALL">All Roles</option><option value="Student">Student</option><option value="Vendor">Vendor</option><option value="Administrator">Administrator</option></select></label><label>Status<select id="filter-status"><option value="ALL">All</option><option value="true">Active</option><option value="false">Inactive</option></select></label><button id="clear-users" class="btn" type="button">Clear Filters</button></div>
 <div class="table-scroll"><table class="history-table"><thead><tr><th>Action</th><th>Name</th><th>Email</th><th>Role(s)</th><th>Status</th><th>Associated Shop</th></tr></thead><tbody id="users-body"></tbody></table></div><p id="users-count" class="muted" aria-live="polite"></p>
