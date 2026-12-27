@@ -15,10 +15,9 @@ export default async function handler(req,res) {
   let pool,db;
   try {
     pool=new Pool({connectionString:process.env.DATABASE_URL});db=await pool.connect();
-    const {rows:accounts}=await db.query(`SELECT u.vendorid,u.passwordhash,r.roletype FROM users u JOIN userroles ur ON ur.userid=u.id JOIN roles r ON r.id=ur.roleid WHERE u.id::text=$1 AND u.active=TRUE AND r.roletype IN ('Vendor','Admin')`,[userId]);
+    const {rows:accounts}=await db.query(`SELECT u.vendorid, v.businessname, u.passwordhash, r.roletype FROM users u JOIN vendors v ON v.id=u.vendorid JOIN userroles ur ON ur.userid=u.id JOIN roles r ON r.id=ur.roleid WHERE u.id=$1 AND u.active=TRUE AND r.roletype='Vendor'`,[userId]);
     if(!accounts.length)return res.status(403).json({ok:false,error:'Vendor or admin required'});
-    const admin=accounts.some(a=>a.roletype==='Admin');
-    const vendorId=admin && uuid(req.method==='GET'?req.query?.vendorId:b.vendorId) ? (req.method==='GET'?req.query.vendorId:b.vendorId) : accounts.find(a=>a.roletype==='Vendor')?.vendorid;
+    const vendorId=accounts[0].vendorid;
     if(!uuid(vendorId))return res.status(400).json({ok:false,error:'Vendor required'});
     if(req.method==='PATCH' && !validPassword(b.currentPassword,accounts[0].passwordhash))return res.status(401).json({ok:false,error:'Incorrect password'});
     if(req.method==='PATCH') {
