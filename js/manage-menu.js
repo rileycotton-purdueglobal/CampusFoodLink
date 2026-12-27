@@ -26,7 +26,9 @@
    const action=document.createElement('td');
    const edit=document.createElement('button');edit.type='button';edit.className='btn';edit.textContent='Edit';
    // Current MenuCategories table has no shop owner; no category can be safely identified as shop-owned.
-   edit.disabled=true;edit.title='Shared category: editing unavailable until shop ownership is supported';
+   edit.style.backgroundColor = '#e2e8f0';
+   edit.style.color = '#94a3b8';
+   edit.style.cursor = 'not-allowed';;edit.title='Shared category: editing unavailable until shop ownership is supported';
    action.append(edit);row.append(action);cell(row,c.name);cell(row,'Shared');body.append(row);
   }
   if(!categories.length){const row=document.createElement('tr');cell(row,'No categories available.').colSpan=3;body.append(row);}
