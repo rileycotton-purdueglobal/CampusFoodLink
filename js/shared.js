@@ -1,3 +1,34 @@
+// Creates the shared header only on pages using the new placeholder.
+function ensureSharedHeader() {
+  const mount = document.getElementById('site-header');
+  if (!mount || mount.querySelector('.navbar')) return;
+  const insideHtml = location.pathname.includes('/html/');
+  const header = document.createElement('header');
+  header.className = 'navbar';
+  const brand = document.createElement('a');
+  brand.className = 'logo-link';
+  brand.href = insideHtml ? '../index.html' : 'index.html';
+  brand.textContent = 'FOOD+ CampusFoodLink';
+  const nav = document.createElement('nav');
+  nav.className = 'nav-links';
+  nav.id = 'main-nav';
+  nav.setAttribute('aria-label', 'Main navigation');
+  const actions = document.createElement('div');
+  actions.style.cssText = 'display:flex;align-items:center;gap:10px';
+  const badge = document.createElement('span');
+  badge.id = 'user-badge'; badge.className = 'status-pill connected';
+  const db = document.createElement('span');
+  db.id = 'db-status'; db.className = 'status-pill';
+  db.textContent = 'Checking DB...';
+  const signout = document.createElement('button');
+  signout.id = 'signout-btn'; signout.type = 'button';
+  signout.className = 'btn'; signout.textContent = 'Sign Out';
+  actions.append(badge, db, signout);
+  header.append(brand, nav, actions);
+  mount.append(header);
+}
+ensureSharedHeader();
+
 // Shared user identity, role-aware navigation, sign-out, and database status.
 function initAuth() {
   const raw = localStorage.getItem('cfl_user') || sessionStorage.getItem('cfl_user');
