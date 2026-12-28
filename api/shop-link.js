@@ -1,7 +1,6 @@
 import { Pool } from '@neondatabase/serverless';
 import crypto from 'node:crypto';
-import tokenUtils from './shop-token.js';
-const { encryptShopId } = tokenUtils;
+import { encryptShopId } from '../lib/shop-token.js';
 const uuid = s => typeof s === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s);
 function validPassword(p, stored) {
   if (typeof p !== 'string' || typeof stored !== 'string' || !stored.includes(':')) return false;
