@@ -1,6 +1,8 @@
 // Save as api/manage-vendor.js. MVP read uses existing login identity; writes verify password.
 import { Pool } from '@neondatabase/serverless';
 import crypto from 'node:crypto';
+import tokenUtils from './shop-token.js';
+const { decryptShopToken } = tokenUtils;
 const uuid = s => typeof s === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s);
 function validPassword(p, stored) {
   if (typeof p !== 'string' || typeof stored !== 'string' || !stored.includes(':')) return false;
@@ -15,17 +17,25 @@ export default async function handler(req,res) {
   let pool,db,tx=false;
   try {
     pool=new Pool({connectionString:process.env.DATABASE_URL});db=await pool.connect();
-    const {rows:accounts}=await db.query(`SELECT u.vendorid, v.businessname, u.passwordhash, r.roletype FROM users u JOIN vendors v ON v.id=u.vendorid JOIN userroles ur ON ur.userid=u.id JOIN roles r ON r.id=ur.roleid WHERE u.id=$1 AND u.active=TRUE AND r.roletype='Vendor'`,[userId]);
-    if(!accounts.length)return res.status(403).json({ok:false,error:'Vendor or admin required'});
-    const vendorId=accounts[0].vendorid;
-    // The JOIN to Vendors above already verifies that this user has an associated shop.
-    if(req.method!=='GET' && !validPassword(b.currentPassword,accounts[0].passwordhash))return res.status(401).json({ok:false,error:'Incorrect password'});
+    const {rows:accounts}=await db.query(`SELECT u.vendorid,u.passwordhash,r.roletype FROM users u JOIN userroles ur ON ur.userid=u.id JOIN roles r ON r.id=ur.roleid WHERE u.id=$1 AND u.active=TRUE AND r.roletype IN ('Vendor','Administrator')`,[userId]);
+      if(!accounts.length)return res.status(403).json({ok:false,error:'Vendor or administrator required'});
+      const isAdmin=accounts.some(a=>a.roletype==='Administrator');
+      const shopToken=req.method==='GET'?req.query?.shop:b.shop;
+      let vendorId=accounts.find(a=>a.roletype==='Vendor')?.vendorid;
+      if(shopToken){
+        if(!isAdmin)return res.status(403).json({ok:false,error:'Administrator required for shop selection'});
+        try{vendorId=decryptShopToken(shopToken);}catch{return res.status(400).json({ok:false,error:'Invalid shop link'});}
+      }
+      if(!vendorId)return res.status(403).json({ok:false,error:'No shop assigned'});
+      // Administrator reads and all writes require password verification.
+      const password=b.currentPassword;
+      if((shopToken||req.method!=='GET')&&!validPassword(password,accounts[0].passwordhash))return res.status(401).json({ok:false,error:'Incorrect password'});
     if(req.method==='PATCH') {
       const name=String(b.businessName||'').trim(),phone=String(b.phone||'').trim();
       if(!name||name.length>100||phone.length>20)return res.status(400).json({ok:false,error:'Invalid business name or phone'});
       await db.query('UPDATE vendors SET businessname=$1,phone=$2,lastupdated=NOW() WHERE id=$3',[name,phone,vendorId]);
     }
-    if(req.method==='POST') {
+    if(req.method==='POST' && b.action!=='read') {
       const action=b.action, cuisineId=b.cuisineId;
       if(!['assignCuisine','removeCuisine'].includes(action) || !uuid(cuisineId))
         return res.status(400).json({ok:false,error:'Invalid cuisine request'});
