@@ -3,13 +3,22 @@
   const $=id=>document.getElementById(id), user=(()=>{for(const s of [localStorage,sessionStorage]){try{const u=JSON.parse(s.getItem('cfl_user')||'null');if(u?.id)return u;}catch{}}return null;})();
   if(!user){location.replace('signin.html');return;}
   if(!user.id){document.getElementById('vendorFeedback').textContent='Your saved login has no user ID. Please sign out and sign in again.';return;}
-  const vendorId=user.role==='Admin'?new URLSearchParams(location.search).get('vendorId'):null;
-  const params=new URLSearchParams({userId:user.id});if(vendorId){params.set('vendorId',vendorId);document.querySelector('a[href="manage-menu.html"]').href=`manage-menu.html?vendorId=${encodeURIComponent(vendorId)}`;}
+    const shop=new URLSearchParams(location.search).get('shop');
+    const params=new URLSearchParams({userId:user.id});
+    let adminPassword=null;
+    if(shop){
+      adminPassword=prompt('Enter your account password to open this shop:');
+      if(!adminPassword){location.replace('search.html');return;}
+      params.set('shop',shop);
+      // Menu management for selected shops will be enabled when its API supports shop tokens.
+      const menuLink=document.querySelector('a[href="manage-menu.html"]');
+      if(menuLink){menuLink.removeAttribute('href');menuLink.title='Admin menu editing requires menu API update';}
+    }
   const transitions={Submitted:['Preparing','Rejected'],Preparing:['Ready'],Ready:['Complete']};
   let vendor;
   async function load(){
     try{
-      const r=await fetch(`/api/manage-vendor?${params}`),d=await r.json();if(!r.ok||!d.ok)throw Error(d.error||'Unable to load shop');
+      const r=shop ? await fetch('/api/manage-vendor',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:user.id,shop,action:'read',currentPassword:adminPassword})}) : await fetch(`/api/manage-vendor?${params}`),d=await r.json();if(!r.ok||!d.ok)throw Error(d.error||'Unable to load shop');
       vendor=d.vendor;$('heading').textContent=vendor.businessName;
       $('shopRead').replaceChildren();
       for(const [label,value] of [['Business',vendor.businessName],['Phone',vendor.phone],['Email',vendor.email],['Booth',vendor.booth],['Location',vendor.location],['Hours',`${vendor.hourStart||'?'} - ${vendor.hourEnd||'?'}`]]){
@@ -61,7 +70,7 @@
       if(!password)return;
       $('addCuisine').disabled=true;
       try{
-        const r=await fetch('/api/manage-vendor',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:user.id,...(vendorId?{vendorId}:{}),action,cuisineId,currentPassword:password})});
+        const r=await fetch('/api/manage-vendor',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:user.id,...(shop?{shop}:{}),action,cuisineId,currentPassword:password})});
         const d=await r.json();if(!r.ok||!d.ok)throw Error(d.error||'Unable to update cuisines');
         $('cuisineFeedback').textContent='Cuisine assignments updated.';await load();
       }catch(e){$('cuisineFeedback').textContent=e.message;}
@@ -75,7 +84,7 @@
   $('shopEdit').addEventListener('submit',async e=>{
     e.preventDefault();
     try{
-      const r=await fetch('/api/manage-vendor',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:user.id,...(vendorId?{vendorId}:{}),businessName:$('businessName').value,phone:$('phone').value,currentPassword:$('editPassword').value})});
+      const r=await fetch('/api/manage-vendor',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:user.id,...(shop?{shop}:{}),businessName:$('businessName').value,phone:$('phone').value,currentPassword:$('editPassword').value})});
       const d=await r.json();if(!r.ok||!d.ok)throw Error(d.error||'Save failed');
       $('shopEdit').hidden=true;$('editBtn').hidden=false;$('editPassword').value='';$('vendorFeedback').textContent='Shop updated.';await load();
     }catch(e){$('vendorFeedback').textContent=e.message;}

@@ -81,6 +81,7 @@
     const rawUser = localStorage.getItem('cfl_user') || sessionStorage.getItem('cfl_user');
     let user = null;
     try { user = rawUser ? JSON.parse(rawUser) : null; } catch (_) {}
+    const isAdmin = [user?.role, ...(Array.isArray(user?.roles) ? user.roles.map(r => typeof r === 'string' ? r : (r.roleType || r.role || r.name)) : [])].includes('Administrator');
     const currency = value => Number(value).toLocaleString('en-US', { style:'currency', currency:'USD' });
 
     async function loadSummary() {
@@ -134,6 +135,26 @@
         const vendor = document.createElement('p');
         vendor.textContent = `${item.booth || ''} • ${item.vendor_name || ''}`;
         const wait = document.createElement('p'); wait.textContent = `Est. Wait: ${item.wait ?? 5} min`;
+        if (isAdmin && item.vendor_id) {
+          const edit = document.createElement('a');
+          edit.className = 'shop-edit'; edit.href = '#'; edit.textContent = 'Edit';
+          edit.setAttribute('aria-label', `Edit shop ${item.vendor_name}`);
+          edit.addEventListener('click', async event => {
+            event.preventDefault();
+            try {
+              const password=prompt('Enter your account password to edit this shop:');
+              if(!password)return;
+              const response = await fetch('/api/shop-link', {
+                method:'POST', headers:{'Content-Type':'application/json'},
+                body:JSON.stringify({shopId:item.vendor_id,userId:user.id,password})
+              });
+              const data = await response.json();
+              if (!response.ok || !data.ok) throw Error(data.error || 'Unable to open shop');
+              location.href = `manage-vendor.html?shop=${encodeURIComponent(data.token)}`;
+            } catch (error) { feedback.textContent = error.message; }
+          });
+          vendor.append(edit);
+        }
         content.append(badge, heading, vendor, wait);
         const footer = document.createElement('div'); footer.className = 'item-footer';
         const price = document.createElement('strong'); price.textContent = currency(item.price);
