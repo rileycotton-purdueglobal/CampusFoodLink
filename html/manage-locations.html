@@ -2,11 +2,7 @@
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Campus & Booths | FOOD+</title><link rel="stylesheet" href="../css/global.css"><style>
 main{max-width:1200px;margin:24px auto;padding:0 20px}.panel{border:1px solid #cbd5e1;border-radius:10px;padding:18px;margin:18px 0;background:white}.controls{display:flex;gap:12px;flex-wrap:wrap;align-items:end}.controls label{display:flex;flex-direction:column;gap:5px}.controls input,.controls select{padding:8px;min-width:150px}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse}th,td{padding:9px;text-align:left;border-bottom:1px solid #ddd}button{cursor:pointer}.message{min-height:22px}fieldset{border:1px solid #ddd;border-radius:8px;margin:10px 0;padding:12px}fieldset .controls{margin:8px 0}.muted{color:#555}
 </style></head><body>
-<div id="site-header"></div>
-  <span id="user-badge" class="status-pill connected"></span>
-  <span id="db-status" class="status-pill">Checking DB...</span>
-  <button id="signout-btn" class="btn" type="button">Sign Out</button>
-</div></header>
+<header><div id="site-header"></div></header>
 <main><h1>Campus & Booth Manager</h1><p>Administrator-only location records. Shops select from these locations; they cannot create booth numbers.</p>
 <section class="panel"><div class="controls"><label>Administrator password<input id="admin-password" type="password" autocomplete="current-password"></label><button id="load" class="btn"  type="button">Load Locations</button></div><p id="feedback" class="message" role="status" aria-live="polite"></p></section>
 <div id="workspace" hidden>
