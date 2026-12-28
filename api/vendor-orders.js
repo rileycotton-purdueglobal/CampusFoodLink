@@ -16,16 +16,19 @@ function verifyPassword(password, stored) {
   return crypto.timingSafeEqual(actual, expected);
 }
 
-async function vendorForUser(db, userId, password) {
-  const { rows } = await db.query(`
-    SELECT u.vendorid, v.businessname, u.passwordhash FROM users u
-    JOIN vendors v ON v.id = u.vendorid
-    JOIN userroles ur ON ur.userid = u.id
-    JOIN roles r ON r.id = ur.roleid
-    WHERE u.id = $1 AND u.active = TRUE AND r.roletype = 'Vendor'`, [userId]);
-  if (!rows.length) throw failure(403, 'VENDOR_ONLY', 'Vendor account required');
-  if (!verifyPassword(password, rows[0].passwordhash)) throw failure(401, 'INVALID_CREDENTIALS', 'Vendor credentials required');
-  return rows[0];
+async function vendorForUser(db, userId, password, requestedVendorId) {
+  const { rows } = await db.query(`SELECT u.vendorid,u.passwordhash,r.roletype FROM users u
+    JOIN userroles ur ON ur.userid=u.id JOIN roles r ON r.id=ur.roleid
+    WHERE u.id=$1 AND u.active=TRUE AND r.roletype IN ('Vendor','Administrator')`,[userId]);
+  if (!rows.length) throw failure(403,'VENDOR_ONLY','Vendor or administrator required');
+  if (!verifyPassword(password,rows[0].passwordhash)) throw failure(401,'INVALID_CREDENTIALS','Account password required');
+  const isAdmin=rows.some(r=>r.roletype==='Administrator');
+  if(requestedVendorId&&!isAdmin)throw failure(403,'ADMIN_ONLY','Administrator required for shop selection');
+  const vendorId=requestedVendorId||rows.find(r=>r.roletype==='Vendor')?.vendorid;
+  if(!uuid(vendorId))throw failure(400,'INVALID_SHOP','Invalid shop ID');
+  const {rows:vendors}=await db.query('SELECT id AS vendorid,businessname FROM vendors WHERE id=$1',[vendorId]);
+  if(!vendors.length)throw failure(404,'SHOP_NOT_FOUND','Shop not found');
+  return vendors[0];
 }
 
 async function listOrders(db, vendorId, vendorName) {
@@ -110,7 +113,7 @@ export default async function handler(req, res) {
   try {
     pool = new Pool({ connectionString: process.env.DATABASE_URL });
     db = await pool.connect();
-    const vendor = await vendorForUser(db, userId, password);
+    const vendor = await vendorForUser(db, userId, password, req.method === 'GET' ? req.query?.vendorId : req.body?.vendorId);
     if (req.method === 'GET') return res.status(200).json(await listOrders(db, vendor.vendorid, vendor.businessname));
     const { orderId, status } = req.body || {};
     if (!uuid(orderId) || !['Preparing', 'Ready', 'Complete', 'Rejected'].includes(status))

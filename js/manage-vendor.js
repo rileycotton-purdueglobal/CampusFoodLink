@@ -10,9 +10,8 @@
       adminPassword=prompt('Enter your account password to open this shop:');
       if(!adminPassword){location.replace('search.html');return;}
       params.set('vendorId',vendorId);
-      // Menu management for selected shops remains disabled until its API supports administrator shop selection.
       const menuLink=document.querySelector('a[href="manage-menu.html"]');
-      if(menuLink){menuLink.removeAttribute('href');menuLink.title='Admin menu editing requires menu API update';}
+      if(menuLink)menuLink.href=`manage-menu.html?vendorId=${encodeURIComponent(vendorId)}`;
     }
   const transitions={Submitted:['Preparing','Rejected'],Preparing:['Ready'],Ready:['Complete']};
   let vendor;
@@ -40,7 +39,7 @@
           const password=prompt(`Current password to ${action.toLowerCase()} this order:`);sel.value='';if(!password)return;
           sel.disabled=true;
           try{
-            const r=await fetch('/api/vendor-orders',{method:'POST',headers:{'Content-Type':'application/json','x-vendor-password':password},body:JSON.stringify({userId:user.id,orderId:o.id,status:action})});
+            const r=await fetch('/api/vendor-orders',{method:'POST',headers:{'Content-Type':'application/json','x-vendor-password':password},body:JSON.stringify({userId:user.id,...(vendorId?{vendorId}:{}),orderId:o.id,status:action})});
             const d=await r.json();if(!r.ok||!d.ok)throw Error(d.error||'Unable to update order');
             $('orderFeedback').textContent='Order updated.';await load();
           }catch(e){$('orderFeedback').textContent=e.message;sel.disabled=false;}
@@ -79,12 +78,12 @@
     $('editCuisines').addEventListener('click',()=>{$('cuisineEditor').hidden=false;renderCuisines();});
     $('closeCuisines').addEventListener('click',()=>{$('cuisineEditor').hidden=true;});
     $('addCuisine').addEventListener('click',()=>changeCuisine('assignCuisine',$('cuisineChoice').value));
-  $('editBtn').addEventListener('click',()=>{if(!vendor)return;$('businessName').value=vendor.businessName;$('phone').value=vendor.phone||'';$('shopEdit').hidden=false;$('editBtn').hidden=true;});
+  $('editBtn').addEventListener('click',()=>{if(!vendor)return;$('businessName').value=vendor.businessName;$('phone').value=vendor.phone||'';$('hourStart').value=String(vendor.hourStart||'').slice(0,5);$('hourEnd').value=String(vendor.hourEnd||'').slice(0,5);$('shopEdit').hidden=false;$('editBtn').hidden=true;});
   $('cancelEdit').addEventListener('click',()=>{$('shopEdit').hidden=true;$('editBtn').hidden=false;$('editPassword').value='';});
   $('shopEdit').addEventListener('submit',async e=>{
     e.preventDefault();
     try{
-      const r=await fetch('/api/manage-vendor',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:user.id,...(vendorId?{vendorId}:{}),businessName:$('businessName').value,phone:$('phone').value,currentPassword:$('editPassword').value})});
+      const r=await fetch('/api/manage-vendor',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:user.id,...(vendorId?{vendorId}:{}),businessName:$('businessName').value,phone:$('phone').value,hourStart:$('hourStart').value,hourEnd:$('hourEnd').value,currentPassword:$('editPassword').value})});
       const d=await r.json();if(!r.ok||!d.ok)throw Error(d.error||'Save failed');
       $('shopEdit').hidden=true;$('editBtn').hidden=false;$('editPassword').value='';$('vendorFeedback').textContent='Shop updated.';await load();
     }catch(e){$('vendorFeedback').textContent=e.message;}

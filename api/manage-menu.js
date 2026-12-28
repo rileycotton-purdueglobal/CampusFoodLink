@@ -16,10 +16,11 @@ export default async function handler(req,res){
  let pool,db,tx=false;
  try{
   pool=new Pool({connectionString:process.env.DATABASE_URL});db=await pool.connect();
-  const {rows:accounts}=await db.query(`SELECT u.vendorid,u.passwordhash,r.roletype FROM users u JOIN userroles ur ON ur.userid=u.id JOIN roles r ON r.id=ur.roleid WHERE u.id=$1 AND u.active=TRUE AND r.roletype IN ('Vendor','Admin')`,[userId]);
+  const {rows:accounts}=await db.query(`SELECT u.vendorid,u.passwordhash,r.roletype FROM users u JOIN userroles ur ON ur.userid=u.id JOIN roles r ON r.id=ur.roleid WHERE u.id=$1 AND u.active=TRUE AND r.roletype IN ('Vendor','Administrator')`,[userId]);
   if(!accounts.length)throw fail(403,'Vendor or admin user required');
-  const isAdmin=accounts.some(a=>a.roletype==='Admin');
+  const isAdmin=accounts.some(a=>a.roletype==='Administrator');
   const requested=req.method==='GET'?req.query?.vendorId:b.vendorId;
+  if(requested&&!isAdmin)throw fail(403,'Administrator required for shop selection');
   const vendorId=isAdmin&&requested?requested:accounts.find(a=>a.roletype==='Vendor')?.vendorid;
   if(!uuid(vendorId))throw fail(400,'Shop could not be identified');
   if(req.method!=='GET'&&!verify(b.currentPassword,accounts[0].passwordhash))throw fail(401,'Current password is incorrect');
