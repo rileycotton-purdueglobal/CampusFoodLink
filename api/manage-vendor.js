@@ -1,8 +1,7 @@
 // Save as api/manage-vendor.js. MVP read uses existing login identity; writes verify password.
 import { Pool } from '@neondatabase/serverless';
 import crypto from 'node:crypto';
-import tokenUtils from './shop-token.js';
-const { decryptShopToken } = tokenUtils;
+import { decryptShopToken } from '../lib/shop-token.js';
 const uuid = s => typeof s === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s);
 function validPassword(p, stored) {
   if (typeof p !== 'string' || typeof stored !== 'string' || !stored.includes(':')) return false;
