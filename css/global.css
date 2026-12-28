@@ -179,3 +179,16 @@ input[type="radio"] {
     width: 100%;
   }
 }
+.navbar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+}
+
+.navbar > .nav-links {
+  justify-self: center;
+}
+
+.navbar > :last-child {
+  justify-self: end;
+}
