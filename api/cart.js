@@ -97,6 +97,8 @@ async function checkout(db, userId) {
   // Lock purchaser first to serialize concurrent checkouts and cart modifications.
   const buyer = await db.query('SELECT id FROM users WHERE id = $1 FOR UPDATE', [userId]);
   if (!buyer.rows.length) throw fail(404, 'USER_NOT_FOUND', 'Account not found');
+  // Remove stale empty vendor drafts before checkout.
+  await db.query(`DELETE FROM orders o WHERE o.userid = $1 AND o.status = 'Draft' AND NOT EXISTS (SELECT 1 FROM orderitems oi WHERE oi.orderid = o.id)`, [userId]);
   const { rows: drafts } = await db.query(`
     SELECT id, vendorid FROM orders WHERE userid = $1 AND status = 'Draft'
     ORDER BY vendorid, id FOR UPDATE`, [userId]);
@@ -195,6 +197,10 @@ export default async function handler(req, res) {
         await client.query('DELETE FROM orderitems WHERE id = $1', [orderItemId]);
       }
       await updateTotals(client, orderId);
+      if (req.method === 'DELETE') {
+        // Preserve this vendor order if any other items remain.
+        await client.query(`DELETE FROM orders o WHERE o.id = $1 AND o.userid = $2 AND o.status = 'Draft' AND NOT EXISTS (SELECT 1 FROM orderitems oi WHERE oi.orderid = o.id)`, [orderId, userId]);
+      }
     } else {
       throw fail(400, 'INVALID_ACTION', 'Unsupported cart action');
     }
