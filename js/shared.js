@@ -1,81 +1,85 @@
-import { neon } from '@neondatabase/serverless';
-import crypto from 'crypto';
-
-// Verifies an entered password against the salted scrypt hash stored for a user.
-function verifyPassword(password, storedValue) {
-  if (!storedValue || !storedValue.includes(':')) return false;
-  const [salt, originalHash] = storedValue.split(':');
-  const hashBuffer = crypto.scryptSync(password, salt, 64);
-  const originalBuffer = Buffer.from(originalHash, 'hex');
-  if (hashBuffer.length !== originalBuffer.length) return false;
-  return crypto.timingSafeEqual(hashBuffer, originalBuffer);
-}
-
-// Authenticates an active role-specific account and returns only safe profile fields.
-export default async function handler(req, res) {
-  if (req.method !== 'POST') {
-    return res.status(405).json({ ok: false, error: 'Method not allowed' });
-  }
-
-  try {
-    const { email, password, role } = req.body;
-
-    if (!email || !password || !role) {
-      return res.status(400).json({ ok: false, error: 'Email, password, and role are required.' });
+// Shared user identity, role-aware navigation, sign-out, and database status.
+function initAuth() {
+  const raw = localStorage.getItem('cfl_user') || sessionStorage.getItem('cfl_user');
+  let user = null;
+  try { user = raw ? JSON.parse(raw) : null; } catch { user = null; }
+  const badge = document.getElementById('user-badge');
+  if (badge && user) badge.textContent = `${user.firstName} (${user.role})`;
+  const nav = document.querySelector('.nav-links');
+  if (nav && user) {
+    // Use assigned roles; legacy sessions fall back to the selected login role.
+    const roles = Array.isArray(user.roles) && user.roles.length ? user.roles : [user.role];
+    const has = role => roles.includes(role);
+    const entries = [{text:'Home',path:'index.html'}];
+    const add = (text,path) => {
+      if (!entries.some(e => e.path === path)) entries.push({text,path});
+    };
+    if (has('Student')) {
+      add('Search','html/search.html'); add('Map','html/map.html');
+      add('Cart','html/cart.html'); add('My Orders','html/orders.html');
     }
-
-    const sql = neon(process.env.DATABASE_URL);
-
-    const rows = await sql`
-      SELECT
-        u.id,
-        u.firstname,
-        u.lastname,
-        u.primaryemailaddress,
-        u.vendorid,
-        u.passwordhash,
-        r.roletype
-      FROM users u
-      JOIN userroles ur ON ur.userid = u.id
-      JOIN roles r ON r.id = ur.roleid
-      WHERE (LOWER(u.primaryemailaddress) = LOWER(${email})
-         OR LOWER(u.studentemailaddress) = LOWER(${email}))
-        AND LOWER(r.roletype) = LOWER(${role})
-        AND u.active = TRUE
-      LIMIT 1
-    `;
-
-    if (rows.length === 0) {
-      return res.status(401).json({ ok: false, error: `No active ${role} account found with that email.` });
+    if (has('Vendor') || has('Administrator')) add('Shop','html/manage-vendor.html');
+    if (has('Administrator')) {
+      add('Users','html/manage-users.html'); add('Locations','html/manage-locations.html');
     }
-
-    const user = rows[0];
-
-    if (!verifyPassword(password, user.passwordhash)) {
-      return res.status(401).json({ ok: false, error: 'Incorrect password.' });
-    }
-
-      // Retrieve all server-assigned roles after validating the selected login role.
-      const assigned = await sql`
-        SELECT r.roletype FROM userroles ur
-        JOIN roles r ON r.id = ur.roleid
-        WHERE ur.userid = ${user.id}
-        ORDER BY r.roletype
-      `;
-      const roles = assigned.map(row => row.roletype);
-    return res.status(200).json({
-      ok: true,
-      user: {
-        id: user.id,
-        firstName: user.firstname,
-        lastName: user.lastname,
-        email: user.primaryemailaddress,
-        role: user.roletype,
-        roles,
-        vendorId: user.vendorid
+    add('Account','html/account.html');
+    if (nav.id === 'main-nav') {
+      nav.replaceChildren();
+      for (const entry of entries) {
+        const link = document.createElement('a');
+        link.href = (location.pathname.includes('/html/') ? '../' : '') + entry.path;
+        link.textContent = entry.text;
+        const current = location.pathname.replace(/^\//,'');
+        if (current === entry.path || (entry.path === 'index.html' && (current === '' || current === 'index.html'))) link.classList.add('active');
+        nav.append(link);
       }
-    });
-  } catch (error) {
-    return res.status(500).json({ ok: false, error: error.message });
+    } else {
+      // Existing pages keep their hardcoded links until migrated.
+      for (const entry of entries) {
+        const filename = entry.path.split('/').pop();
+        if (nav.querySelector(`a[href$="${filename}"]`)) continue;
+        const link = document.createElement('a');
+        link.href = (location.pathname.includes('/html/') ? '../' : '') + entry.path;
+        link.textContent = entry.text;
+        nav.append(link);
+      }
+    }
   }
+  const home = document.getElementById('home-sections');
+  if (home && user) {
+    home.replaceChildren();
+    const roles = Array.isArray(user.roles) && user.roles.length ? user.roles : [user.role];
+    const groups = [];
+    if (roles.includes('Student')) groups.push(['Student', [['Search','search.html'],['Map','map.html'],['Cart','cart.html'],['My Orders','orders.html'],['Account','account.html']]]);
+    if (roles.includes('Vendor')) groups.push(['Vendor', [['Shop','manage-vendor.html'],['Account','account.html']]]);
+    if (roles.includes('Administrator')) groups.push(['Administration', [['Users','manage-users.html'],['Locations','manage-locations.html'],['Shop','manage-vendor.html']]]);
+    const seen = new Set();
+    for (const [heading, links] of groups) {
+      const card = document.createElement('section'); card.className = 'home-group';
+      const h = document.createElement('h2'); h.textContent = heading; card.append(h);
+      const actions = document.createElement('div'); actions.className = 'home-actions';
+      for (const [label,file] of links) {
+        if (seen.has(file)) continue;
+        seen.add(file);
+        const a = document.createElement('a'); a.href = 'html/' + file;
+        a.textContent = label; a.className = 'btn'; actions.append(a);
+      }
+      card.append(actions); home.append(card);
+    }
+  }
+  const signout = document.getElementById('signout-btn');
+  if (signout) signout.addEventListener('click', () => {
+    localStorage.removeItem('cfl_user'); sessionStorage.removeItem('cfl_user');
+    location.href = location.pathname.includes('/html/') ? 'signin.html' : 'html/signin.html';
+  });
 }
+async function checkDatabase() {
+  const el = document.getElementById('db-status'); if (!el) return;
+  try {
+    const response = await fetch('/api/test-db'); const data = await response.json();
+    el.textContent = data.connected ? 'DB Connected' : 'DB Offline';
+    el.classList.toggle('connected', Boolean(data.connected));
+  } catch { el.textContent = 'DB Offline'; el.classList.remove('connected'); }
+}
+initAuth();
+checkDatabase();
