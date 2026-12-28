@@ -55,6 +55,14 @@ export default async function handler(req, res) {
       return res.status(401).json({ ok: false, error: 'Incorrect password.' });
     }
 
+      // Retrieve all server-assigned roles after validating the selected login role.
+      const assigned = await sql`
+        SELECT r.roletype FROM userroles ur
+        JOIN roles r ON r.id = ur.roleid
+        WHERE ur.userid = ${user.id}
+        ORDER BY r.roletype
+      `;
+      const roles = assigned.map(row => row.roletype);
     return res.status(200).json({
       ok: true,
       user: {
@@ -63,6 +71,7 @@ export default async function handler(req, res) {
         lastName: user.lastname,
         email: user.primaryemailaddress,
         role: user.roletype,
+        roles,
         vendorId: user.vendorid
       }
     });
