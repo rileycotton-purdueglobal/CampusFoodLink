@@ -31,8 +31,10 @@ export default async function handler(req,res) {
       if((selectedVendorId||req.method!=='GET')&&!validPassword(password,accounts[0].passwordhash))return res.status(401).json({ok:false,error:'Incorrect password'});
     if(req.method==='PATCH') {
       const name=String(b.businessName||'').trim(),phone=String(b.phone||'').trim();
+      const hourStart=String(b.hourStart||'').trim(),hourEnd=String(b.hourEnd||'').trim();
+      if(!/^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/.test(hourStart)||!/^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/.test(hourEnd))return res.status(400).json({ok:false,error:'Invalid shop hours'});
       if(!name||name.length>100||phone.length>20)return res.status(400).json({ok:false,error:'Invalid business name or phone'});
-      await db.query('UPDATE vendors SET businessname=$1,phone=$2,lastupdated=NOW() WHERE id=$3',[name,phone,vendorId]);
+      await db.query('UPDATE vendors SET businessname=$1,phone=$2,hourstart=$3,hourend=$4,lastupdated=NOW() WHERE id=$5',[name,phone,hourStart,hourEnd,vendorId]);
     }
     if(req.method==='POST' && b.action!=='read') {
       const action=b.action, cuisineId=b.cuisineId;
