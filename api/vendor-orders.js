@@ -2,6 +2,7 @@
 // Re-verifies vendor credentials on every request because login creates no server session.
 import { Pool } from '@neondatabase/serverless';
 import crypto from 'node:crypto';
+import { decryptShopToken } from '../lib/shop-token.js';
 
 const uuid = value => typeof value === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
 const failure = (status, code, message) => Object.assign(new Error(message), { status, code });
@@ -113,7 +114,11 @@ export default async function handler(req, res) {
   try {
     pool = new Pool({ connectionString: process.env.DATABASE_URL });
     db = await pool.connect();
-    const vendor = await vendorForUser(db, userId, password, req.method === 'GET' ? req.query?.vendorId : req.body?.vendorId);
+    const token = req.method === 'GET' ? req.query?.shop : req.body?.shop;
+    if(token && (req.method === 'GET' ? req.query?.vendorId : req.body?.vendorId))throw failure(400,'INVALID_SHOP','Conflicting shop selectors');
+    let selected;
+    try { selected = token ? decryptShopToken(token) : undefined; } catch { throw failure(400,'INVALID_SHOP','Invalid shop token'); }
+    const vendor = await vendorForUser(db, userId, password, selected);
     if (req.method === 'GET') return res.status(200).json(await listOrders(db, vendor.vendorid, vendor.businessname));
     const { orderId, status } = req.body || {};
     if (!uuid(orderId) || !['Preparing', 'Ready', 'Complete', 'Rejected'].includes(status))

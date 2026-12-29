@@ -5,12 +5,12 @@
   let user;
   for (const store of [localStorage, sessionStorage]) { try { user = JSON.parse(store.getItem('cfl_user') || 'null'); if (user?.id) break; } catch {} }
   if (!user?.id) { location.replace('signin.html'); return; }
-  const vendorId = new URLSearchParams(location.search).get('vendorId');
+  const shop = new URLSearchParams(location.search).get('shop');
   const feedback = message => { $('menu-feedback').textContent = message; };
   let items = [], categories = [], editingId = null;
   const query = new URLSearchParams({ userId: user.id });
-  if (vendorId) query.set('vendorId', vendorId);
-  const context = () => ({ userId: user.id, ...(vendorId ? { vendorId } : {}) });
+  if (shop) query.set('shop', shop);
+  const context = () => ({ userId: user.id, ...(shop ? { shop } : {}) });
   async function request(method, body) {
     const response = await fetch(method === 'GET' ? `/api/manage-menu?${query}` : '/api/manage-menu', {
       method, ...(method === 'GET' ? {} : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...context(), ...body }) })

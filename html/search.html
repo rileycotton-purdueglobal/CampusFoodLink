@@ -139,7 +139,19 @@
           const edit = document.createElement('a');
           edit.className = 'shop-edit'; edit.href = '#'; edit.textContent = 'Edit';
           edit.setAttribute('aria-label', `Edit shop ${item.vendor_name}`);
-          edit.href = `manage-vendor.html?vendorId=${encodeURIComponent(item.vendor_id)}`;
+          edit.addEventListener('click', async event => {
+              event.preventDefault();
+              if (!user?.id) return;
+              const password = prompt('Enter your account password to manage this shop:');
+              if (!password) return;
+              edit.removeAttribute('href');
+              try {
+                const response = await fetch('/api/manage-vendor', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:user.id,vendorId:item.vendor_id,action:'issueShopToken',currentPassword:password})});
+                const data = await response.json();
+                if (!response.ok || !data.ok) throw new Error(data.error || 'Unable to open shop');
+                location.href = `manage-vendor.html?shop=${encodeURIComponent(data.shop)}`;
+              } catch (error) { feedback.textContent = error.message; edit.href = '#'; }
+            });
           vendor.append(edit);
         }
         content.append(badge, heading, vendor, wait);
