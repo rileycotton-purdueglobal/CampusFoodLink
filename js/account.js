@@ -40,12 +40,12 @@
     event.preventDefault();
     if (saving) return;
     saving = true; el('save-profile-btn').disabled = true;
-    const password = el('edit-password').value;
+    
     const feedback = el('profile-feedback'); feedback.textContent = 'Saving profile...';
     try {
       const response = await fetch('/api/account', {
         method:'PATCH', headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({userId:user.id,currentPassword:password,
+        body:JSON.stringify({userId:user.id,
           firstName:el('edit-first').value.trim(),lastName:el('edit-last').value.trim(),
           mobilePhone:el('edit-phone').value.trim(),primaryEmail:el('edit-email').value.trim()})
       });
@@ -115,5 +115,7 @@
       const data=await response.json();if(!response.ok||!data.ok)throw new Error(data.error||'Deposit failed');await loadAccount();
     }catch(error){el('account-error').textContent=error.message;}finally{button.disabled=false;}
   });
-  loadAccount();
+  el('edit-password').closest('label')?.setAttribute('hidden','');
+    el('edit-password').required=false;
+    loadAccount();
 })();

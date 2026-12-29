@@ -62,7 +62,7 @@
   $('item-form').addEventListener('submit', async e => {
     e.preventDefault();
     try {
-      await request(editingId ? 'PATCH' : 'POST', { ...(editingId ? { itemId: editingId } : {}), name: $('item-name').value.trim(), categoryId: $('item-category').value, price: $('item-price').value, isAvailable: $('item-available').value === 'true', currentPassword: $('item-password').value });
+      await request(editingId ? 'PATCH' : 'POST', { ...(editingId ? { itemId: editingId } : {}), name: $('item-name').value.trim(), categoryId: $('item-category').value, price: $('item-price').value, isAvailable: $('item-available').value === 'true', currentPassword: undefined });
       $('editor').hidden = true; await load(); feedback('Menu item saved.');
     } catch (error) { feedback(error.message); }
   });
@@ -70,10 +70,11 @@
   $('close-categories').addEventListener('click', () => { $('category-panel').hidden = true; });
   $('category-form').addEventListener('submit', async e => {
     e.preventDefault();
-    try { await request('POST', { action: 'createCategory', categoryName: $('new-category-name').value.trim(), currentPassword: $('category-password').value }); $('new-category-name').value = ''; $('category-password').value = ''; await load(); feedback('Category added.'); }
+    try { await request('POST', { action: 'createCategory', categoryName: $('new-category-name').value.trim(), currentPassword: undefined }); $('new-category-name').value = ''; $('category-password').value = ''; await load(); feedback('Category added.'); }
     catch (error) { feedback(error.message); }
   });
   for (const id of ['search-items', 'filter-category', 'filter-availability']) $(id).addEventListener(id === 'search-items' ? 'input' : 'change', render);
   $('clear-filters').addEventListener('click', () => { $('search-items').value = ''; $('filter-category').value = 'ALL'; $('filter-availability').value = 'ALL'; render(); });
+  for(const id of ['item-password','category-password']){const input=$(id);if(input){input.required=false;input.closest('label')?.setAttribute('hidden','');}}
   load();
 })();

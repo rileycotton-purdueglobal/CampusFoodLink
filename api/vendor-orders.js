@@ -2,7 +2,9 @@
 // Re-verifies vendor credentials on every request because login creates no server session.
 import { Pool } from '@neondatabase/serverless';
 import crypto from 'node:crypto';
+import { readSession } from '../lib/session.js';
 import { decryptShopToken } from '../lib/shop-token.js';
+
 
 const uuid = value => typeof value === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
 const failure = (status, code, message) => Object.assign(new Error(message), { status, code });
@@ -22,7 +24,7 @@ async function vendorForUser(db, userId, password, requestedVendorId) {
     JOIN userroles ur ON ur.userid=u.id JOIN roles r ON r.id=ur.roleid
     WHERE u.id=$1 AND u.active=TRUE AND r.roletype IN ('Vendor','Administrator')`,[userId]);
   if (!rows.length) throw failure(403,'VENDOR_ONLY','Vendor or administrator required');
-  if (!verifyPassword(password,rows[0].passwordhash)) throw failure(401,'INVALID_CREDENTIALS','Account password required');
+  
   const isAdmin=rows.some(r=>r.roletype==='Administrator');
   if(requestedVendorId&&!isAdmin)throw failure(403,'ADMIN_ONLY','Administrator required for shop selection');
   const vendorId=requestedVendorId||rows.find(r=>r.roletype==='Vendor')?.vendorid;
@@ -107,17 +109,16 @@ export default async function handler(req, res) {
     res.setHeader('Allow', 'GET, POST');
     return res.status(405).json({ ok: false, error: 'Method not allowed' });
   }
-  const userId = req.method === 'GET' ? req.query?.userId : req.body?.userId;
+  const userId = readSession(req);
   const password = req.headers['x-vendor-password'];
   if (!uuid(userId)) return res.status(400).json({ ok: false, error: 'Invalid userId' });
   let pool, db, inTransaction = false;
   try {
     pool = new Pool({ connectionString: process.env.DATABASE_URL });
     db = await pool.connect();
-    const token = req.method === 'GET' ? req.query?.shop : req.body?.shop;
-    if(token && (req.method === 'GET' ? req.query?.vendorId : req.body?.vendorId))throw failure(400,'INVALID_SHOP','Conflicting shop selectors');
+    const token=req.method==='GET'?req.query?.shop:req.body?.shop;
     let selected;
-    try { selected = token ? decryptShopToken(token) : undefined; } catch { throw failure(400,'INVALID_SHOP','Invalid shop token'); }
+    try{selected=token?decryptShopToken(token):undefined;}catch{throw failure(400,'INVALID_SHOP','Invalid shop token');}
     const vendor = await vendorForUser(db, userId, password, selected);
     if (req.method === 'GET') return res.status(200).json(await listOrders(db, vendor.vendorid, vendor.businessname));
     const { orderId, status } = req.body || {};

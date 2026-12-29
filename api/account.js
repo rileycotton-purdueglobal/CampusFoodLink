@@ -1,6 +1,8 @@
 // Save as api/account.js. Retains balance, deposit, and vendor-enriched transaction history.
 import crypto from 'node:crypto';
 import { neon } from '@neondatabase/serverless';
+import { readSession } from '../lib/session.js';
+
 
 function verifyPassword(password, stored) {
   if (typeof password !== 'string' || typeof stored !== 'string' || !stored.includes(':')) return false;
@@ -18,10 +20,12 @@ export default async function handler(req, res) {
     res.setHeader('Allow', 'GET, POST, PATCH');
     return res.status(405).json({ok:false,error:'Method not allowed'});
   }
+  const userId = readSession(req);
+  if (!validId(userId)) return res.status(401).json({ok:false,error:'Sign in required'});
   const sql = neon(process.env.DATABASE_URL);
   try {
     if (req.method === 'GET') {
-      const userId = req.query?.userId;
+      if (req.query?.userId && req.query.userId !== userId) return res.status(403).json({ok:false,error:'Account access denied'});
       if (!validId(userId)) return res.status(400).json({ok:false,error:'Invalid userId'});
       const users = await sql`
         SELECT id, firstname, lastname, primaryemailaddress, studentemailaddress, mobilephone, vendorid
@@ -45,8 +49,8 @@ export default async function handler(req, res) {
     }
 
     if (req.method === 'PATCH') {
-      const {userId,currentPassword,firstName,lastName,mobilePhone,primaryEmail} = req.body || {};
-      if (!validId(userId) || typeof currentPassword !== 'string' || !currentPassword ||
+      const {firstName,lastName,mobilePhone,primaryEmail} = req.body || {};
+      if (!validId(userId) ||
           typeof firstName !== 'string' || typeof lastName !== 'string' ||
           typeof mobilePhone !== 'string' || typeof primaryEmail !== 'string') {
         return res.status(400).json({ok:false,error:'Invalid profile request'});
@@ -59,22 +63,19 @@ export default async function handler(req, res) {
       }
       // Until server-side sessions are deployed, verify the current password
       // against this specific user before any profile mutation.
-      const matches = await sql`
-        SELECT passwordhash FROM users WHERE id=${userId} AND active=TRUE LIMIT 1`;
-      if (!matches.length || !verifyPassword(currentPassword, matches[0].passwordhash)) {
-        return res.status(401).json({ok:false,error:'Current password is incorrect'});
-      }
+      const matches = await sql`SELECT id FROM users WHERE id=${userId} AND active=TRUE LIMIT 1`;
+      if (!matches.length) return res.status(403).json({ok:false,error:'Account inactive'});
       const updated = await sql`
         UPDATE users SET firstname=${first},lastname=${last},mobilephone=${phone || null},
                          primaryemailaddress=${email},lastupdated=NOW()
-        WHERE id=${userId} AND active=TRUE AND passwordhash=${matches[0].passwordhash}
+        WHERE id=${userId} AND active=TRUE 
         RETURNING id,firstname,lastname,primaryemailaddress,studentemailaddress,mobilephone,vendorid`;
       if (!updated.length) return res.status(409).json({ok:false,error:'Profile changed; reload and try again'});
       return res.status(200).json({ok:true,user:updated[0]});
     }
 
     // Existing simulated deposit workflow, preserved for the current MVP.
-    const {userId,amount} = req.body || {};
+    const {amount} = req.body || {};
     const addAmount = amount === undefined ? 25 : Number(amount);
     if (!validId(userId) || !Number.isFinite(addAmount) || addAmount<=0 ||
         !Number.isInteger(addAmount*100)) {

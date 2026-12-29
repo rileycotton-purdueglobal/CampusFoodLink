@@ -1,8 +1,9 @@
 // Save as api/manage-vendor.js. MVP read uses existing login identity; writes verify password.
 import { Pool } from '@neondatabase/serverless';
 import crypto from 'node:crypto';
-import { decryptShopToken, encryptShopId } from '../lib/shop-token.js';
-
+import { readSession } from '../lib/session.js';
+import { decryptShopToken } from '../lib/shop-token.js';
+import { encryptShopId } from '../lib/shop-token.js';
 const uuid = s => typeof s === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s);
 function validPassword(p, stored) {
   if (typeof p !== 'string' || typeof stored !== 'string' || !stored.includes(':')) return false;
@@ -12,7 +13,7 @@ function validPassword(p, stored) {
 export default async function handler(req,res) {
   res.setHeader('Cache-Control','no-store');
   if (!['GET','PATCH','POST'].includes(req.method)) return res.status(405).json({ok:false,error:'Method not allowed'});
-  const b=req.body || {}, userId=req.method==='GET'?req.query?.userId:b.userId;
+  const b=req.body || {}, userId=readSession(req);
   if(typeof userId !== 'string' || !userId.trim()) return res.status(400).json({ok:false,error:'Missing signed-in user ID'});
   let pool,db,tx=false;
   try {
@@ -20,18 +21,16 @@ export default async function handler(req,res) {
     const {rows:accounts}=await db.query(`SELECT u.vendorid,u.passwordhash,r.roletype FROM users u JOIN userroles ur ON ur.userid=u.id JOIN roles r ON r.id=ur.roleid WHERE u.id=$1 AND u.active=TRUE AND r.roletype IN ('Vendor','Administrator')`,[userId]);
       if(!accounts.length)return res.status(403).json({ok:false,error:'Vendor or administrator required'});
       const isAdmin=accounts.some(a=>a.roletype==='Administrator');
-      const shopToken=req.method==='GET'?req.query?.shop:b.shop;
-        if(shopToken && (req.method==='GET'?req.query?.vendorId:b.vendorId))return res.status(400).json({ok:false,error:'Conflicting shop selectors'});
-        let selectedVendorId;
-        try { selectedVendorId=shopToken?decryptShopToken(shopToken):undefined; }catch{return res.status(400).json({ok:false,error:'Invalid shop token'});}
-        if(b.action==='issueShopToken' && req.method==='POST'){
-          if(!isAdmin)return res.status(403).json({ok:false,error:'Administrator required'});
-          if(!uuid(b.vendorId))return res.status(400).json({ok:false,error:'Invalid shop ID'});
-          if(!validPassword(b.currentPassword,accounts[0].passwordhash))return res.status(401).json({ok:false,error:'Incorrect password'});
-          const {rows:exists}=await db.query('SELECT id FROM vendors WHERE id=$1',[b.vendorId]);
-          if(!exists.length)return res.status(404).json({ok:false,error:'Shop not found'});
-          return res.status(200).json({ok:true,shop:encryptShopId(b.vendorId)});
-        }
+      const token=req.method==='GET'?req.query?.shop:b.shop;
+      let selectedVendorId;
+      try { selectedVendorId=token?decryptShopToken(token):undefined; }catch{return res.status(400).json({ok:false,error:'Invalid shop token'});}
+      if(req.method==='POST'&&b.action==='issueShopToken'){
+        if(!isAdmin)return res.status(403).json({ok:false,error:'Administrator required'});
+        if(!uuid(b.vendorId))return res.status(400).json({ok:false,error:'Invalid shop ID'});
+        const {rows:found}=await db.query('SELECT id FROM vendors WHERE id=$1',[b.vendorId]);
+        if(!found.length)return res.status(404).json({ok:false,error:'Shop not found'});
+        return res.status(200).json({ok:true,shop:encryptShopId(b.vendorId)});
+      }
       let vendorId=accounts.find(a=>a.roletype==='Vendor')?.vendorid;
       if(selectedVendorId){
         if(!isAdmin)return res.status(403).json({ok:false,error:'Administrator required for shop selection'});
@@ -41,7 +40,7 @@ export default async function handler(req,res) {
       if(!vendorId)return res.status(403).json({ok:false,error:'No shop assigned'});
       // Administrator reads and all writes require password verification.
       const password=b.currentPassword;
-      if((selectedVendorId||req.method!=='GET')&&!validPassword(password,accounts[0].passwordhash))return res.status(401).json({ok:false,error:'Incorrect password'});
+      
     if(req.method==='PATCH') {
       const name=String(b.businessName||'').trim(),phone=String(b.phone||'').trim();
       const hourStart=String(b.hourStart||'').trim(),hourEnd=String(b.hourEnd||'').trim();

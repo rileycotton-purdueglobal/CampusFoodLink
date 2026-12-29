@@ -1,6 +1,8 @@
 // Save as api/manage-locations.js
 import { neon } from '@neondatabase/serverless';
 import crypto from 'node:crypto';
+import { readSession } from '../lib/session.js';
+
 const validId = v => typeof v === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
 const text = (v,max) => typeof v === 'string' && v.length <= max;
 function verifyPassword(password, stored) {
@@ -12,12 +14,13 @@ function verifyPassword(password, stored) {
 export default async function handler(req,res) {
   res.setHeader('Cache-Control','no-store');
   if(req.method!=='POST')return res.status(405).json({ok:false,error:'Method not allowed'});
-  const {userId,password,action,entity,id,fields} = req.body||{};
-  if(!validId(userId)||typeof password!=='string')return res.status(400).json({ok:false,error:'Invalid credentials'});
+  const {action,entity,id,fields} = req.body||{};
+  const userId=readSession(req);
+  if(!validId(userId))return res.status(400).json({ok:false,error:'Invalid credentials'});
   try {
     const sql=neon(process.env.DATABASE_URL);
-    const admins=await sql`SELECT u.passwordhash FROM users u JOIN userroles ur ON ur.userid=u.id JOIN roles r ON r.id=ur.roleid WHERE u.id=${userId} AND u.active=TRUE AND r.roletype='Administrator' LIMIT 1`;
-    if(!admins.length||!verifyPassword(password,admins[0].passwordhash))return res.status(403).json({ok:false,error:'Administrator authorization required'});
+    const admins=await sql`SELECT u.id FROM users u JOIN userroles ur ON ur.userid=u.id JOIN roles r ON r.id=ur.roleid WHERE u.id=${userId} AND u.active=TRUE AND r.roletype='Administrator' LIMIT 1`;
+    if(!admins.length)return res.status(403).json({ok:false,error:'Administrator authorization required'});
     if(action==='list') {
       const [campuses,booths]=await sql.transaction([
         sql`SELECT id,name,mainphone AS phone,primaryemail AS email,active, cafeteriahourstart AS start,cafeteriahourend AS end FROM campus ORDER BY name`,

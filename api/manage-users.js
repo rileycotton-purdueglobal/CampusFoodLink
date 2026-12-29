@@ -1,6 +1,8 @@
 // Save as api/manage-users.js. Admin user directory and basic profile updates.
 import { neon } from '@neondatabase/serverless';
 import crypto from 'node:crypto';
+import { readSession } from '../lib/session.js';
+
 
 const uuid = value => typeof value === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
 function verifyPassword(password, stored) {
@@ -13,19 +15,19 @@ export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('Allow', 'POST');
   if (req.method !== 'POST') return res.status(405).json({ ok: false, error: 'Method not allowed' });
-  const { userId, password } = req.body || {};
-  if (!uuid(userId) || typeof password !== 'string')
+  const userId = readSession(req);
+  if (!uuid(userId))
     return res.status(400).json({ ok: false, error: 'Invalid credentials request' });
   try {
     const sql = neon(process.env.DATABASE_URL);
     const admins = await sql`
-      SELECT u.passwordhash FROM users u
+      SELECT u.id FROM users u
       JOIN userroles ur ON ur.userid = u.id
       JOIN roles r ON r.id = ur.roleid
       WHERE u.id = ${userId} AND u.active = TRUE AND r.roletype = 'Administrator'
       LIMIT 1
     `;
-    if (!admins.length || !verifyPassword(password, admins[0].passwordhash))
+    if (!admins.length)
       return res.status(403).json({ ok: false, error: 'Administrator credentials required' });
     if (req.body.action === 'update') {
       const { targetId, firstName, lastName, email, phone, active, roles, vendorId } = req.body;
