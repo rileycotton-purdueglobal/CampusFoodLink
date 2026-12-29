@@ -1,7 +1,9 @@
 // Save as api/manage-menu.js. Existing database schema; category names are currently global.
 import { Pool } from '@neondatabase/serverless';
 import crypto from 'node:crypto';
+import { readSession } from '../lib/session.js';
 import { decryptShopToken } from '../lib/shop-token.js';
+
 const uuid = v => typeof v === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
 const fail = (status, message) => Object.assign(new Error(message), { status });
 function verify(password, stored) {
@@ -12,7 +14,7 @@ export default async function handler(req,res){
  res.setHeader('Cache-Control','no-store');
  if(!['GET','POST','PATCH'].includes(req.method))return res.status(405).json({ok:false,error:'Method not allowed'});
  const b=req.body&&typeof req.body==='object'&&!Array.isArray(req.body)?req.body:{};
- const userId=req.method==='GET'?req.query?.userId:b.userId;
+ const userId=readSession(req);
  if(!uuid(userId))return res.status(400).json({ok:false,error:'Invalid user ID'});
  let pool,db,tx=false;
  try{
@@ -21,13 +23,12 @@ export default async function handler(req,res){
   if(!accounts.length)throw fail(403,'Vendor or admin user required');
   const isAdmin=accounts.some(a=>a.roletype==='Administrator');
   const token=req.method==='GET'?req.query?.shop:b.shop;
-    if(token && (req.method==='GET'?req.query?.vendorId:b.vendorId))throw fail(400,'Conflicting shop selectors');
-    let requested;
-    try{requested=token?decryptShopToken(token):undefined;}catch{throw fail(400,'Invalid shop token');}
+  let requested;
+  try{requested=token?decryptShopToken(token):undefined;}catch{throw fail(400,'Invalid shop token');}
   if(requested&&!isAdmin)throw fail(403,'Administrator required for shop selection');
   const vendorId=isAdmin&&requested?requested:accounts.find(a=>a.roletype==='Vendor')?.vendorid;
   if(!uuid(vendorId))throw fail(400,'Shop could not be identified');
-  if(req.method!=='GET'&&!verify(b.currentPassword,accounts[0].passwordhash))throw fail(401,'Current password is incorrect');
+  
   const {rows:vendors}=await db.query('SELECT businessname FROM vendors WHERE id=$1',[vendorId]);
   if(!vendors.length)throw fail(404,'Shop not found');
   let createdCategoryId=null;

@@ -7,8 +7,8 @@
     const params=new URLSearchParams({userId:user.id});
     let adminPassword=null;
     if(shop){
-      adminPassword=prompt('Enter your account password to open this shop:');
-      if(!adminPassword){location.replace('search.html');return;}
+      
+      
       params.set('shop',shop);
       const menuLink=document.querySelector('a[href="manage-menu.html"]');
       if(menuLink)menuLink.href=`manage-menu.html?shop=${encodeURIComponent(shop)}`;
@@ -17,7 +17,7 @@
   let vendor;
   async function load(){
     try{
-      const r=shop ? await fetch('/api/manage-vendor',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:user.id,shop,action:'read',currentPassword:adminPassword})}) : await fetch(`/api/manage-vendor?${params}`),d=await r.json();if(!r.ok||!d.ok)throw Error(d.error||'Unable to load shop');
+      const r=shop ? await fetch('/api/manage-vendor',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({shop,action:'read'})}) : await fetch(`/api/manage-vendor?${params}`),d=await r.json();if(!r.ok||!d.ok)throw Error(d.error||'Unable to load shop');
       vendor=d.vendor;$('heading').textContent=vendor.businessName;
       $('shopRead').replaceChildren();
       for(const [label,value] of [['Business',vendor.businessName],['Phone',vendor.phone],['Email',vendor.email],['Booth',vendor.booth],['Location',vendor.location],['Hours',`${vendor.hourStart||'?'} - ${vendor.hourEnd||'?'}`]]){
@@ -36,10 +36,10 @@
         sel.disabled=!(transitions[o.status]||[]).length;
         sel.addEventListener('change',async()=>{
           const action=sel.value;if(!action)return;
-          const password=prompt(`Current password to ${action.toLowerCase()} this order:`);sel.value='';if(!password)return;
+          sel.value='';
           sel.disabled=true;
           try{
-            const r=await fetch('/api/vendor-orders',{method:'POST',headers:{'Content-Type':'application/json','x-vendor-password':password},body:JSON.stringify({userId:user.id,...(shop?{shop}:{}),orderId:o.id,status:action})});
+            const r=await fetch('/api/vendor-orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:user.id,...(shop?{shop}:{}),orderId:o.id,status:action})});
             const d=await r.json();if(!r.ok||!d.ok)throw Error(d.error||'Unable to update order');
             $('orderFeedback').textContent='Order updated.';await load();
           }catch(e){$('orderFeedback').textContent=e.message;sel.disabled=false;}
@@ -65,11 +65,11 @@
     }
     async function changeCuisine(action,cuisineId){
       if(!cuisineId){$('cuisineFeedback').textContent='Select a cuisine type.';return;}
-      const password=prompt('Enter your account password to update shop cuisines:');
-      if(!password)return;
+      
+      
       $('addCuisine').disabled=true;
       try{
-        const r=await fetch('/api/manage-vendor',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:user.id,...(shop?{shop}:{}),action,cuisineId,currentPassword:password})});
+        const r=await fetch('/api/manage-vendor',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:user.id,...(shop?{shop}:{}),action,cuisineId,currentPassword:undefined})});
         const d=await r.json();if(!r.ok||!d.ok)throw Error(d.error||'Unable to update cuisines');
         $('cuisineFeedback').textContent='Cuisine assignments updated.';await load();
       }catch(e){$('cuisineFeedback').textContent=e.message;}
@@ -83,10 +83,11 @@
   $('shopEdit').addEventListener('submit',async e=>{
     e.preventDefault();
     try{
-      const r=await fetch('/api/manage-vendor',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:user.id,...(shop?{shop}:{}),businessName:$('businessName').value,phone:$('phone').value,hourStart:$('hourStart').value,hourEnd:$('hourEnd').value,currentPassword:$('editPassword').value})});
+      const r=await fetch('/api/manage-vendor',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:user.id,...(shop?{shop}:{}),businessName:$('businessName').value,phone:$('phone').value,hourStart:$('hourStart').value,hourEnd:$('hourEnd').value,currentPassword:undefined})});
       const d=await r.json();if(!r.ok||!d.ok)throw Error(d.error||'Save failed');
       $('shopEdit').hidden=true;$('editBtn').hidden=false;$('editPassword').value='';$('vendorFeedback').textContent='Shop updated.';await load();
     }catch(e){$('vendorFeedback').textContent=e.message;}
   });
+  const editPassword=$('editPassword');if(editPassword){editPassword.required=false;editPassword.closest('label')?.setAttribute('hidden','');}
   $('refresh').addEventListener('click',load);load();
 })();

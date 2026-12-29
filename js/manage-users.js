@@ -6,7 +6,7 @@
   let user;
   try { user = JSON.parse(raw || 'null'); } catch { user = null; }
   if (!user?.id || user.role !== 'Administrator') { location.replace('signin.html'); return; }
-  let users = [], vendors = [], password = '';
+  let users = [], vendors = [];
   const selectedRoles = () => [['role-student','Student'], ['role-vendor','Vendor'], ['role-admin','Administrator']].filter(([id]) => el(id).checked).map(([,role]) => role);
   function updateVendorVisibility() { el('vendor-association').hidden = !el('role-vendor').checked; }
   const feedback = text => { el('users-feedback').textContent = text; };
@@ -69,7 +69,7 @@
     const save = el('user-editor').querySelector('[type="submit"]'); save.disabled = true;
     try {
       const response = await fetch('/api/manage-users', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({
-        action: 'update', userId: user.id, password, targetId: el('edit-id').value,
+        action: 'update', targetId: el('edit-id').value,
         firstName: el('edit-first').value.trim(), lastName: el('edit-last').value.trim(),
         email: el('edit-email').value.trim(), phone: el('edit-phone').value.trim(), active: el('edit-active').checked,
         roles: selectedRoles(), vendorId: el('role-vendor').checked ? el('edit-vendor').value : null
@@ -81,12 +81,12 @@
     finally { save.disabled = false; }
   });
   async function load() {
-    if (!password) { feedback('Enter your Administrator password first.'); return; }
+    
     el('load-users').disabled = true; feedback('Loading users...');
     try {
       const response = await fetch('/api/manage-users', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userId: user.id, password })
+        body: JSON.stringify({ action:'list' })
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok || !data.ok) throw new Error(data.error || `User request failed (${response.status})`);
@@ -96,7 +96,10 @@
     } catch (error) { el('users-workspace').hidden = true; feedback(error.message); }
     finally { el('load-users').disabled = false; }
   }
-  el('load-users').addEventListener('click', () => { password = el('admin-password').value; el('admin-password').value = ''; load(); });
+  el('load-users').addEventListener('click', load);
+    el('admin-password').closest('label')?.setAttribute('hidden','');
+    el('admin-password').required=false;
+    load();
   el('refresh-users').addEventListener('click', load);
   el('search-users').addEventListener('input', render);
   el('filter-role').addEventListener('change', render);

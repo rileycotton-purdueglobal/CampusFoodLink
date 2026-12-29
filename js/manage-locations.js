@@ -5,13 +5,13 @@
   let user;
   try { user = JSON.parse(localStorage.getItem('cfl_user') || sessionStorage.getItem('cfl_user') || 'null'); } catch { user = null; }
   if (!user?.id || user.role !== 'Administrator') { location.replace('signin.html'); return; }
-  let password = '', campuses = [], booths = [], editorType = '', editorId = null;
+  let campuses = [], booths = [], editorType = '', editorId = null;
   const feedback = text => { $('feedback').textContent = text; };
   const cell = (tr, text) => { const td = document.createElement('td'); td.textContent = text == null ? '' : String(text); tr.append(td); return td; };
   const option = (value, text) => new Option(text, value);
   const esc = value => String(value ?? '').replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
   async function api(payload) {
-    const response = await fetch('/api/manage-locations', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({userId:user.id,password,...payload})});
+    const response = await fetch('/api/manage-locations', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({...payload})});
     const data = await response.json().catch(() => ({}));
     if (!response.ok || !data.ok) throw new Error(data.error || `Request failed (${response.status})`);
     return data;
@@ -36,7 +36,7 @@
     }
   }
   async function load() {
-    if (!password) { feedback('Enter your Administrator password.');return; }
+    
     $('load').disabled=true;
     try { const data=await api({action:'list'});campuses=data.campuses;booths=data.booths;$('workspace').hidden=false;render();feedback('Locations loaded.'); }
     catch(e){feedback(e.message);}finally{$('load').disabled=false;}
@@ -52,7 +52,10 @@
     }
     $('edit-error').textContent='';$('editor').hidden=false;$('editor').scrollIntoView({block:'nearest',behavior:'smooth'});
   }
-  $('load').onclick=()=>{password=$('admin-password').value;$('admin-password').value='';load();};
+  $('load').onclick=load;
+    $('admin-password').closest('label')?.setAttribute('hidden','');
+    $('admin-password').required=false;
+    load();
   $('campus-filter').onchange=render;
   $('new-campus').onclick=()=>openEditor('campus');
   $('new-booth').onclick=()=>{if(!campuses.length){feedback('Create a campus first.');return;}openEditor('booth',{campusId:$('campus-filter').value==='ALL'?campuses[0].id:$('campus-filter').value});};
