@@ -55,7 +55,7 @@
     $('editor-title').textContent = item ? 'Edit Menu Item' : 'Add Menu Item';
     $('item-name').value = item?.name || ''; $('item-category').value = item?.categoryId || categories[0]?.id || '';
     $('item-price').value = item?.price ?? ''; $('item-available').value = String(item?.isAvailable ?? true);
-    $('item-password').value = ''; $('editor').hidden = false; $('editor').scrollIntoView({ block: 'nearest' });
+    $('editor').hidden = false; $('editor').scrollIntoView({ block: 'nearest' });
   }
   $('add-item').addEventListener('click', () => edit());
   $('cancel-item').addEventListener('click', () => { $('editor').hidden = true; });
@@ -70,11 +70,10 @@
   $('close-categories').addEventListener('click', () => { $('category-panel').hidden = true; });
   $('category-form').addEventListener('submit', async e => {
     e.preventDefault();
-    try { await request('POST', { action: 'createCategory', categoryName: $('new-category-name').value.trim(), currentPassword: undefined }); $('new-category-name').value = ''; $('category-password').value = ''; await load(); feedback('Category added.'); }
+    try { await request('POST', { action: 'createCategory', categoryName: $('new-category-name').value.trim(), currentPassword: undefined }); $('new-category-name').value = ''; await load(); feedback('Category added.'); }
     catch (error) { feedback(error.message); }
   });
   for (const id of ['search-items', 'filter-category', 'filter-availability']) $(id).addEventListener(id === 'search-items' ? 'input' : 'change', render);
   $('clear-filters').addEventListener('click', () => { $('search-items').value = ''; $('filter-category').value = 'ALL'; $('filter-availability').value = 'ALL'; render(); });
-  for(const id of ['item-password','category-password']){const input=$(id);if(input){input.required=false;input.closest('label')?.setAttribute('hidden','');}}
   load();
 })();

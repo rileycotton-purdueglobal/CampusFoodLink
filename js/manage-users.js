@@ -97,8 +97,8 @@
     finally { el('load-users').disabled = false; }
   }
   el('load-users').addEventListener('click', load);
-    el('admin-password').closest('label')?.setAttribute('hidden','');
-    el('admin-password').required=false;
+
+
     load();
   el('refresh-users').addEventListener('click', load);
   el('search-users').addEventListener('input', render);
