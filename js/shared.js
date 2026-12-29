@@ -1,4 +1,4 @@
-// FOOD+ shared header, assigned-role navigation, account menu, and cart indicator.
+// FOOD+ shared navigation, home actions, account menu and cart indicator.
 function initShared() {
   const inHtml = location.pathname.includes('/html/');
   const path = file => (inHtml ? '../' : '') + file;
@@ -16,10 +16,11 @@ function initShared() {
   let user = null; try { user = raw ? JSON.parse(raw) : null; } catch {}
   const roles = user ? (Array.isArray(user.roles) && user.roles.length ? user.roles : [user.role]) : [];
   const has = role => roles.includes(role);
+  const canManageShop = has('Vendor') || has('Administrator');
   const links = [{label:'Home',file:'index.html'}];
   const add = (label,file) => {if(!links.some(x=>x.file===file)) links.push({label,file});};
   if(has('Student')) {add('Search','html/search.html');add('Map','html/map.html');}
-  if(has('Vendor')||has('Administrator')) add('Shop','html/manage-vendor.html');
+  if(canManageShop) {add('Shop','html/manage-vendor.html');add('Menu','html/manage-menu.html');}
   if(has('Administrator')) {add('Users','html/manage-users.html');add('Locations','html/manage-locations.html');}
   const nav = document.querySelector('.nav-links');
   if(nav && user) {
@@ -37,18 +38,19 @@ function initShared() {
   if(home&&user) {
     home.replaceChildren(); const groups=[];
     if(has('Student')) groups.push(['Student',[['Search','search.html'],['Map','map.html'],['Cart','cart.html']]]);
-    if(has('Vendor')) groups.push(['Vendor',[['Shop','manage-vendor.html']]]);
-    if(has('Administrator')) groups.push(['Administration',[['Users','manage-users.html'],['Locations','manage-locations.html'],['Shop','manage-vendor.html']]]);
+    if(has('Vendor')) groups.push(['Vendor',[['Shop','manage-vendor.html'],['Menu','manage-menu.html']]]);
+    if(has('Administrator')) groups.push(['Administration',[['Users','manage-users.html'],['Locations','manage-locations.html'],['Shop','manage-vendor.html'],['Menu','manage-menu.html']]]);
     const seen=new Set();
     for(const [heading,items] of groups){
       const section=document.createElement('section');section.className='home-group';
       const h=document.createElement('h2');h.textContent=heading;
       const actions=document.createElement('div');actions.className='home-actions';
       for(const [label,file] of items){if(seen.has(file))continue;seen.add(file);const a=document.createElement('a');a.className='btn';a.href='html/'+file;a.textContent=label;actions.append(a);}
+      if(!actions.children.length)continue;
       section.append(h,actions);home.append(section);
     }
   }
-  const signout=async()=>{try{await fetch('/api/login',{method:'DELETE'});}catch{}localStorage.removeItem('cfl_user');sessionStorage.removeItem('cfl_user');location.href=inHtml?'signin.html':'html/signin.html';};
+  const signout=async()=>{try{await fetch('/api/login',{method:'DELETE'});}catch{}localStorage.removeItem('cfl_user');sessionStorage.removeItem('cfl_user');sessionStorage.removeItem('cfl_current_shop');location.href=inHtml?'signin.html':'html/signin.html';};
   const oldBadge=document.getElementById('user-badge'),oldSignout=document.getElementById('signout-btn');
   if(oldBadge){oldBadge.style.display='none';} if(oldSignout){oldSignout.style.display='none';oldSignout.addEventListener('click',signout);}
   if(!user)return;
