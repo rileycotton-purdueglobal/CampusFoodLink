@@ -8,7 +8,9 @@
   }
   if (!user?.id) { location.replace('signin.html'); return; }
 
-  const shop = new URLSearchParams(location.search).get('shop');
+const shop =
+  new URLSearchParams(location.search).get('shop') ||
+  sessionStorage.getItem('cfl_current_shop');
   const feedback = message => { $('menu-feedback').textContent = message; };
   let items = [], categories = [], editingId = null;
   const query = new URLSearchParams({ userId: user.id });
