@@ -79,15 +79,14 @@
     $('closeCuisines').addEventListener('click',()=>{$('cuisineEditor').hidden=true;});
     $('addCuisine').addEventListener('click',()=>changeCuisine('assignCuisine',$('cuisineChoice').value));
   $('editBtn').addEventListener('click',()=>{if(!vendor)return;$('businessName').value=vendor.businessName;$('phone').value=vendor.phone||'';$('hourStart').value=String(vendor.hourStart||'').slice(0,5);$('hourEnd').value=String(vendor.hourEnd||'').slice(0,5);$('shopEdit').hidden=false;$('editBtn').hidden=true;});
-  $('cancelEdit').addEventListener('click',()=>{$('shopEdit').hidden=true;$('editBtn').hidden=false;$('editPassword').value='';});
+  $('cancelEdit').addEventListener('click',()=>{$('shopEdit').hidden=true;$('editBtn').hidden=false;});
   $('shopEdit').addEventListener('submit',async e=>{
     e.preventDefault();
     try{
       const r=await fetch('/api/manage-vendor',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:user.id,...(shop?{shop}:{}),businessName:$('businessName').value,phone:$('phone').value,hourStart:$('hourStart').value,hourEnd:$('hourEnd').value,currentPassword:undefined})});
       const d=await r.json();if(!r.ok||!d.ok)throw Error(d.error||'Save failed');
-      $('shopEdit').hidden=true;$('editBtn').hidden=false;$('editPassword').value='';$('vendorFeedback').textContent='Shop updated.';await load();
+      $('shopEdit').hidden=true;$('editBtn').hidden=false;$('vendorFeedback').textContent='Shop updated.';await load();
     }catch(e){$('vendorFeedback').textContent=e.message;}
   });
-  const editPassword=$('editPassword');if(editPassword){editPassword.required=false;editPassword.closest('label')?.setAttribute('hidden','');}
   $('refresh').addEventListener('click',load);load();
 })();

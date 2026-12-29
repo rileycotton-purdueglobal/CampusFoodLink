@@ -53,8 +53,8 @@
     $('edit-error').textContent='';$('editor').hidden=false;$('editor').scrollIntoView({block:'nearest',behavior:'smooth'});
   }
   $('load').onclick=load;
-    $('admin-password').closest('label')?.setAttribute('hidden','');
-    $('admin-password').required=false;
+
+
     load();
   $('campus-filter').onchange=render;
   $('new-campus').onclick=()=>openEditor('campus');

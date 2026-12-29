@@ -49,8 +49,8 @@ export default async function handler(req, res) {
     }
 
     if (req.method === 'PATCH') {
-      const {firstName,lastName,mobilePhone,primaryEmail} = req.body || {};
-      if (!validId(userId) ||
+      const {firstName,lastName,mobilePhone,primaryEmail,currentPassword} = req.body || {};
+      if (!validId(userId) || typeof currentPassword !== 'string' || !currentPassword ||
           typeof firstName !== 'string' || typeof lastName !== 'string' ||
           typeof mobilePhone !== 'string' || typeof primaryEmail !== 'string') {
         return res.status(400).json({ok:false,error:'Invalid profile request'});
@@ -63,8 +63,8 @@ export default async function handler(req, res) {
       }
       // Until server-side sessions are deployed, verify the current password
       // against this specific user before any profile mutation.
-      const matches = await sql`SELECT id FROM users WHERE id=${userId} AND active=TRUE LIMIT 1`;
-      if (!matches.length) return res.status(403).json({ok:false,error:'Account inactive'});
+      const matches = await sql`SELECT passwordhash FROM users WHERE id=${userId} AND active=TRUE LIMIT 1`;
+      if (!matches.length || !verifyPassword(currentPassword, matches[0].passwordhash)) return res.status(401).json({ok:false,error:'Current password is incorrect'});
       const updated = await sql`
         UPDATE users SET firstname=${first},lastname=${last},mobilephone=${phone || null},
                          primaryemailaddress=${email},lastupdated=NOW()
