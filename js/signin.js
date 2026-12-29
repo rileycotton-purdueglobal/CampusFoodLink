@@ -86,7 +86,7 @@ document.getElementById('auth-form').addEventListener('submit', async (e) => {
       : {
           email,
           password,
-          role: selectedRole
+          role: selectedRole, remember
         };
 
   try {
@@ -96,7 +96,11 @@ document.getElementById('auth-form').addEventListener('submit', async (e) => {
       body: JSON.stringify(payload)
     });
 
-    const data = await res.json();
+    let data = await res.json();
+      if (data.ok && currentMode === 'signup') {
+        const loginRes = await fetch('/api/login', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password,role:selectedRole,remember})});
+        data = await loginRes.json();
+      }
 
     if (!data.ok) {
       errorBox.textContent = data.error;
