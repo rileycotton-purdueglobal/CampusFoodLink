@@ -4,7 +4,7 @@
   const $ = id => document.getElementById(id);
   let user;
   try { user = JSON.parse(localStorage.getItem('cfl_user') || sessionStorage.getItem('cfl_user') || 'null'); } catch { user = null; }
-  if (!user?.id || user.role !== 'Administrator') { location.replace('signin.html'); return; }
+  if (!user?.id) { location.replace('signin.html'); return; }
   let campuses = [], booths = [], editorType = '', editorId = null;
   const feedback = text => { $('feedback').textContent = text; };
   const cell = (tr, text) => { const td = document.createElement('td'); td.textContent = text == null ? '' : String(text); tr.append(td); return td; };
@@ -13,7 +13,9 @@
   async function api(payload) {
     const response = await fetch('/api/manage-locations', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({...payload})});
     const data = await response.json().catch(() => ({}));
-    if (!response.ok || !data.ok) throw new Error(data.error || `Request failed (${response.status})`);
+    if (response.status === 401) { location.replace('signin.html'); throw new Error('Sign in required'); }
+      if (response.status === 403) throw new Error('Access denied. Administrator role required.');
+      if (!response.ok || !data.ok) throw new Error(data.error || `Request failed (${response.status})`);
     return data;
   }
   function render() {

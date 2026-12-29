@@ -1,79 +1,112 @@
-// Save as js/manage-menu.js
+// Save as js/manage-users.js. User listing and basic profile editing.
 (() => {
   'use strict';
-  const $ = id => document.getElementById(id);
+  const el = id => document.getElementById(id);
+  const raw = localStorage.getItem('cfl_user') || sessionStorage.getItem('cfl_user');
   let user;
-  for (const store of [localStorage, sessionStorage]) { try { user = JSON.parse(store.getItem('cfl_user') || 'null'); if (user?.id) break; } catch {} }
+  try { user = JSON.parse(raw || 'null'); } catch { user = null; }
   if (!user?.id) { location.replace('signin.html'); return; }
-  const shop = new URLSearchParams(location.search).get('shop');
-  const feedback = message => { $('menu-feedback').textContent = message; };
-  let items = [], categories = [], editingId = null;
-  const query = new URLSearchParams({ userId: user.id });
-  if (shop) query.set('shop', shop);
-  const context = () => ({ userId: user.id, ...(shop ? { shop } : {}) });
-  async function request(method, body) {
-    const response = await fetch(method === 'GET' ? `/api/manage-menu?${query}` : '/api/manage-menu', {
-      method, ...(method === 'GET' ? {} : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...context(), ...body }) })
-    });
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok || !data.ok) throw Error(data.error || 'Menu request failed');
-    return data;
-  }
+  let users = [], vendors = [];
+  const selectedRoles = () => [['role-student','Student'], ['role-vendor','Vendor'], ['role-admin','Administrator']].filter(([id]) => el(id).checked).map(([,role]) => role);
+  function updateVendorVisibility() { el('vendor-association').hidden = !el('role-vendor').checked; }
+  const feedback = text => { el('users-feedback').textContent = text; };
+  function cell(row, text) { const td = document.createElement('td'); td.textContent = text; row.append(td); return td; }
   function render() {
-    const text = $('search-items').value.trim().toLowerCase(), category = $('filter-category').value, availability = $('filter-availability').value;
-    const filtered = items.filter(i => (!text || i.name.toLowerCase().includes(text)) && (category === 'ALL' || i.categoryId === category) && (availability === 'ALL' || String(i.isAvailable) === availability));
-    $('items-body').replaceChildren();
-    for (const item of filtered) {
-      const tr = document.createElement('tr'), td = value => { const cell = document.createElement('td'); cell.textContent = value; tr.append(cell); return cell; };
-      const action = td(''), button = document.createElement('button'); button.type = 'button'; button.className = 'btn'; button.textContent = 'Edit'; button.addEventListener('click', () => edit(item)); action.append(button);
-      td(item.name); td(item.categoryName); td(Number(item.price).toFixed(2)); td(item.isAvailable ? 'Available' : 'Unavailable'); $('items-body').append(tr);
+    const search = el('search-users').value.trim().toLowerCase();
+    const role = el('filter-role').value, status = el('filter-status').value;
+    const visible = users.filter(u => {
+      const fullName = `${u.firstName || ''} ${u.lastName || ''}`.toLowerCase();
+      return (!search || fullName.includes(search) || String(u.email || '').toLowerCase().includes(search)) &&
+        (role === 'ALL' || (u.roles || []).includes(role)) &&
+        (status === 'ALL' || String(u.active) === status);
+    });
+    const body = el('users-body'); body.replaceChildren();
+    for (const u of visible) {
+      const row = document.createElement('tr');
+      const action = document.createElement('td');
+      const edit = document.createElement('button');
+      edit.type = 'button'; edit.className = 'btn'; edit.textContent = 'Edit';
+      edit.addEventListener('click', () => openEditor(u));
+      action.append(edit); row.append(action);
+      cell(row, `${u.firstName || ''} ${u.lastName || ''}`.trim());
+      cell(row, u.email || ''); cell(row, (u.roles || []).join(', '));
+      cell(row, u.active ? 'Active' : 'Inactive'); cell(row, u.shopName || '');
+      body.append(row);
     }
-    if (!filtered.length) { const tr = document.createElement('tr'), td = document.createElement('td'); td.colSpan = 5; td.textContent = 'No matching menu items.'; tr.append(td); $('items-body').append(tr); }
-    $('item-count').textContent = `Showing ${filtered.length} of ${items.length} items`;
+    if (!visible.length) { const row = document.createElement('tr'); cell(row, 'No users match these filters.').colSpan = 6; body.append(row); }
+    el('users-count').textContent = `Showing ${visible.length} of ${users.length} users (up to 500 loaded)`;
   }
-  function fillCategories() {
-    const selected = $('item-category').value, filter = $('filter-category').value;
-    $('item-category').replaceChildren(); $('filter-category').replaceChildren(new Option('All Categories', 'ALL'));
-    for (const c of categories) { $('item-category').add(new Option(c.name, c.id)); $('filter-category').add(new Option(c.name, c.id)); }
-    $('item-category').value = selected; $('filter-category').value = filter;
+  function openEditor(u) {
+    el('edit-id').value = u.id;
+    el('edit-first').value = u.firstName || '';
+    el('edit-last').value = u.lastName || '';
+    el('edit-email').value = u.email || '';
+    el('edit-phone').value = u.phone || '';
+    el('edit-active').checked = Boolean(u.active);
+    for (const [id, role] of [['role-student','Student'], ['role-vendor','Vendor'], ['role-admin','Administrator']]) el(id).checked = (u.roles || []).includes(role);
+    el('edit-feedback').textContent = '';
+    const select = el('edit-vendor'); select.replaceChildren();
+    select.add(new Option('Please choose a Vendor', ''));
+    for (const v of vendors) select.add(new Option(v.name, v.id));
+    if (u.vendorId && !vendors.some(v => v.id === u.vendorId)) {
+      select.add(new Option('Previously assigned vendor (inactive)', u.vendorId));
+      el('vendor-help').textContent = 'This vendor is inactive. Choose an active Vendor before saving.';
+    } else el('vendor-help').textContent = '';
+    select.value = u.vendorId || '';
+    updateVendorVisibility();
+    el('user-editor').hidden = false;
+    el('user-editor').style.display = 'block';
+    el('user-editor').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
-  function renderCategories() {
-    $('category-table-body').replaceChildren();
-    for (const c of categories) {
-      const tr = document.createElement('tr');
-      for (const value of ['Shared', c.name, 'Shared']) { const td = document.createElement('td'); td.textContent = value; tr.append(td); }
-      $('category-table-body').append(tr);
+  function closeEditor() { el('user-editor').hidden = true; el('user-editor').style.display = 'none'; }
+  el('role-vendor').addEventListener('change', updateVendorVisibility);
+  el('cancel-edit').addEventListener('click', closeEditor);
+  el('user-editor').addEventListener('submit', async event => {
+    event.preventDefault();
+    if (el('role-vendor').checked && !el('edit-vendor').value) {
+      el('edit-feedback').textContent = 'Please choose a Vendor.'; el('edit-vendor').focus(); return;
     }
-    $('category-count').textContent = `${categories.length} categories`;
-  }
-  async function load() {
-    try { const data = await request('GET'); items = data.items || []; categories = data.categories || []; $('menu-heading').textContent = `Manage Menu: ${data.vendorName}`; fillCategories(); render(); renderCategories(); feedback(''); }
-    catch (error) { feedback(error.message); }
-  }
-  function edit(item = null) {
-    editingId = item?.id || null;
-    $('editor-title').textContent = item ? 'Edit Menu Item' : 'Add Menu Item';
-    $('item-name').value = item?.name || ''; $('item-category').value = item?.categoryId || categories[0]?.id || '';
-    $('item-price').value = item?.price ?? ''; $('item-available').value = String(item?.isAvailable ?? true);
-    $('editor').hidden = false; $('editor').scrollIntoView({ block: 'nearest' });
-  }
-  $('add-item').addEventListener('click', () => edit());
-  $('cancel-item').addEventListener('click', () => { $('editor').hidden = true; });
-  $('item-form').addEventListener('submit', async e => {
-    e.preventDefault();
+    const save = el('user-editor').querySelector('[type="submit"]'); save.disabled = true;
     try {
-      await request(editingId ? 'PATCH' : 'POST', { ...(editingId ? { itemId: editingId } : {}), name: $('item-name').value.trim(), categoryId: $('item-category').value, price: $('item-price').value, isAvailable: $('item-available').value === 'true', currentPassword: undefined });
-      $('editor').hidden = true; await load(); feedback('Menu item saved.');
-    } catch (error) { feedback(error.message); }
+      const response = await fetch('/api/manage-users', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({
+        action: 'update', targetId: el('edit-id').value,
+        firstName: el('edit-first').value.trim(), lastName: el('edit-last').value.trim(),
+        email: el('edit-email').value.trim(), phone: el('edit-phone').value.trim(), active: el('edit-active').checked,
+        roles: selectedRoles(), vendorId: el('role-vendor').checked ? el('edit-vendor').value : null
+      }) });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.ok) throw new Error(data.error || 'Update failed');
+      closeEditor(); await load(); feedback('User updated successfully.');
+    } catch (error) { feedback(error.message); el('edit-feedback').textContent = 'Unable to save: ' + error.message; }
+    finally { save.disabled = false; }
   });
-  $('manage-categories').addEventListener('click', () => { $('category-panel').hidden = false; renderCategories(); });
-  $('close-categories').addEventListener('click', () => { $('category-panel').hidden = true; });
-  $('category-form').addEventListener('submit', async e => {
-    e.preventDefault();
-    try { await request('POST', { action: 'createCategory', categoryName: $('new-category-name').value.trim(), currentPassword: undefined }); $('new-category-name').value = ''; await load(); feedback('Category added.'); }
-    catch (error) { feedback(error.message); }
+  async function load() {
+    
+    el('load-users').disabled = true; feedback('Loading users...');
+    try {
+      const response = await fetch('/api/manage-users', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action:'list' })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (response.status === 401) { location.replace('signin.html'); return; }
+        if (response.status === 403) throw new Error('Access denied. Administrator role required.');
+        if (!response.ok || !data.ok) throw new Error(data.error || `User request failed (${response.status})`);
+      users = Array.isArray(data.users) ? data.users : [];
+      vendors = Array.isArray(data.vendors) ? data.vendors : [];
+      el('users-workspace').hidden = false; render(); feedback('Users loaded.');
+    } catch (error) { el('users-workspace').hidden = true; feedback(error.message); }
+    finally { el('load-users').disabled = false; }
+  }
+  el('load-users').addEventListener('click', load);
+
+
+    load();
+  el('refresh-users').addEventListener('click', load);
+  el('search-users').addEventListener('input', render);
+  el('filter-role').addEventListener('change', render);
+  el('filter-status').addEventListener('change', render);
+  el('clear-users').addEventListener('click', () => {
+    el('search-users').value = ''; el('filter-role').value = 'ALL'; el('filter-status').value = 'ALL'; render();
   });
-  for (const id of ['search-items', 'filter-category', 'filter-availability']) $(id).addEventListener(id === 'search-items' ? 'input' : 'change', render);
-  $('clear-filters').addEventListener('click', () => { $('search-items').value = ''; $('filter-category').value = 'ALL'; $('filter-availability').value = 'ALL'; render(); });
-  load();
 })();
