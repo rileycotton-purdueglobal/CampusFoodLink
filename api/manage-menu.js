@@ -1,6 +1,7 @@
 // Save as api/manage-menu.js. Existing database schema; category names are currently global.
 import { Pool } from '@neondatabase/serverless';
 import crypto from 'node:crypto';
+import { decryptShopToken } from '../lib/shop-token.js';
 const uuid = v => typeof v === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
 const fail = (status, message) => Object.assign(new Error(message), { status });
 function verify(password, stored) {
@@ -19,7 +20,10 @@ export default async function handler(req,res){
   const {rows:accounts}=await db.query(`SELECT u.vendorid,u.passwordhash,r.roletype FROM users u JOIN userroles ur ON ur.userid=u.id JOIN roles r ON r.id=ur.roleid WHERE u.id=$1 AND u.active=TRUE AND r.roletype IN ('Vendor','Administrator')`,[userId]);
   if(!accounts.length)throw fail(403,'Vendor or admin user required');
   const isAdmin=accounts.some(a=>a.roletype==='Administrator');
-  const requested=req.method==='GET'?req.query?.vendorId:b.vendorId;
+  const token=req.method==='GET'?req.query?.shop:b.shop;
+    if(token && (req.method==='GET'?req.query?.vendorId:b.vendorId))throw fail(400,'Conflicting shop selectors');
+    let requested;
+    try{requested=token?decryptShopToken(token):undefined;}catch{throw fail(400,'Invalid shop token');}
   if(requested&&!isAdmin)throw fail(403,'Administrator required for shop selection');
   const vendorId=isAdmin&&requested?requested:accounts.find(a=>a.roletype==='Vendor')?.vendorid;
   if(!uuid(vendorId))throw fail(400,'Shop could not be identified');
