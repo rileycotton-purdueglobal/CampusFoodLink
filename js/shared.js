@@ -100,5 +100,19 @@ function initShared() {
   document.addEventListener('click',event=>{if(!wrap.contains(event.target))close();});
   document.addEventListener('keydown',event=>{if(event.key==='Escape'){close();trigger.focus();}});
 }
-async function checkDatabase(){const el=document.getElementById('db-status');if(!el)return;try{const response=await fetch('/api/test-db');const data=await response.json();el.textContent=data.connected?'DB Connected':'DB Offline';el.classList.toggle('connected',Boolean(data.connected));}catch{el.textContent='DB Offline';el.classList.remove('connected');}}
+async function checkDatabase() {
+  const el = document.getElementById('db-status');
+  if (!el) return;
+  try {
+    const response = await fetch('/api/menu', { cache: 'no-store' });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const data = await response.json();
+    if (!Array.isArray(data.items)) throw new Error('Unexpected menu response');
+    el.textContent = 'DB Connected';
+    el.classList.add('connected');
+  } catch {
+    el.textContent = 'DB Offline';
+    el.classList.remove('connected');
+  }
+}
 initShared();checkDatabase();
