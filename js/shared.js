@@ -48,7 +48,7 @@ function initShared() {
       section.append(h,actions);home.append(section);
     }
   }
-  const signout=()=>{localStorage.removeItem('cfl_user');sessionStorage.removeItem('cfl_user');location.href=inHtml?'signin.html':'html/signin.html';};
+  const signout=async()=>{try{await fetch('/api/login',{method:'DELETE'});}catch{}localStorage.removeItem('cfl_user');sessionStorage.removeItem('cfl_user');location.href=inHtml?'signin.html':'html/signin.html';};
   const oldBadge=document.getElementById('user-badge'),oldSignout=document.getElementById('signout-btn');
   if(oldBadge){oldBadge.style.display='none';} if(oldSignout){oldSignout.style.display='none';oldSignout.addEventListener('click',signout);}
   if(!user)return;

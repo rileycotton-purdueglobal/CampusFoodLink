@@ -1,5 +1,6 @@
 import { neon } from '@neondatabase/serverless';
 import crypto from 'crypto';
+import { issueSession, clearSession, readSession } from '../lib/session.js';
 
 // Verifies an entered password against the salted scrypt hash stored for a user.
 function verifyPassword(password, storedValue) {
@@ -13,12 +14,14 @@ function verifyPassword(password, storedValue) {
 
 // Authenticates an active role-specific account and returns only safe profile fields.
 export default async function handler(req, res) {
+  if(req.method==='DELETE'){clearSession(res);return res.status(200).json({ok:true});}
+  if(req.method==='GET'){const id=readSession(req);if(!id)return res.status(401).json({ok:false,error:'Not signed in'});return res.status(200).json({ok:true,userId:id});}
   if (req.method !== 'POST') {
     return res.status(405).json({ ok: false, error: 'Method not allowed' });
   }
 
   try {
-    const { email, password, role } = req.body;
+    const { email, password, role, remember } = req.body || {};
 
     if (!email || !password || !role) {
       return res.status(400).json({ ok: false, error: 'Email, password, and role are required.' });
@@ -63,6 +66,7 @@ export default async function handler(req, res) {
         ORDER BY r.roletype
       `;
       const roles = assigned.map(row => row.roletype);
+    issueSession(res,user.id,remember===true);
     return res.status(200).json({
       ok: true,
       user: {
